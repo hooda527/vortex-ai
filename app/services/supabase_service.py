@@ -41,12 +41,13 @@ def _extract_error(resp: httpx.Response, fallback: str) -> str:
 
 
 def set_auth_cookies(response: Response, access_token: str, refresh_token: str) -> None:
+    is_https = bool(os.getenv("RENDER"))
     response.set_cookie(
         key=ACCESS_COOKIE,
         value=access_token,
         httponly=True,
         samesite="lax",
-        secure=False,
+        secure=is_https,
         max_age=3600,
         path="/",
     )
@@ -55,7 +56,7 @@ def set_auth_cookies(response: Response, access_token: str, refresh_token: str) 
         value=refresh_token,
         httponly=True,
         samesite="lax",
-        secure=False,
+        secure=is_https,
         max_age=60 * 60 * 24 * 14,
         path="/",
     )
