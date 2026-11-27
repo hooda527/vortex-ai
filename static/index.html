@@ -467,22 +467,6 @@ globalThis.tailwind.config = {
               <div id="profile-initials" class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-label-md shrink-0 overflow-hidden">?</div>
               <span id="profile-name-label" class="nav-label hidden text-label-md text-on-surface truncate">Guest</span>
             </button>
-
-            <div id="profile-menu" class="hidden absolute left-full bottom-0 ml-gutter-sm w-56 bg-surface-panel border border-outline rounded-lg shadow-lg p-gutter-sm z-40">
-              <div class="px-gutter-sm py-gutter-xs border-b border-outline mb-gutter-xs">
-                <p id="profile-menu-name" class="text-label-md text-on-surface">Not signed in</p>
-                <p id="profile-menu-email" class="text-label-sm text-secondary-text truncate">Sign in to save &amp; chat</p>
-              </div>
-              <button type="button" id="open-auth-btn" class="w-full text-left px-gutter-sm py-gutter-xs rounded-sm text-body-sm text-on-surface hover:bg-surface-secondary flex items-center gap-gutter-sm">
-                <i data-lucide="user" class="w-4 h-4 text-primary"></i> <span id="open-auth-btn-label">Sign In / Account</span>
-              </button>
-              <a href="/docs" target="_blank" class="w-full text-left px-gutter-sm py-gutter-xs rounded-sm text-body-sm text-on-surface hover:bg-surface-secondary flex items-center gap-gutter-sm">
-                <i data-lucide="file-code" class="w-4 h-4 text-primary"></i> API Docs
-              </a>
-              <button type="button" id="logout-btn" class="hidden w-full text-left px-gutter-sm py-gutter-xs rounded-sm text-body-sm text-error hover:bg-surface-secondary flex items-center gap-gutter-sm">
-                <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
-              </button>
-            </div>
           </div>
 
           <!-- Collapse Button -->
@@ -691,8 +675,9 @@ globalThis.tailwind.config = {
                 <p id="home-profile-sub" class="text-body-sm text-secondary-text truncate">Sign in to save your chats</p>
               </div>
             </div>
-            <div id="home-auth-actions" class="flex gap-2 shrink-0">
+            <div id="home-auth-actions" class="flex gap-2 shrink-0 flex-wrap">
               <button id="home-signin-btn" type="button" class="px-4 py-2 bg-primary text-on-primary rounded-full text-label-md hover:bg-deep-blue transition-colors">Sign In</button>
+              <button id="home-profile-settings-btn" type="button" class="hidden px-4 py-2 border border-primary text-primary rounded-full text-label-md hover:bg-light-blue/40 transition-colors">Profile Settings</button>
               <button id="home-logout-btn" type="button" class="hidden px-4 py-2 border border-outline text-error rounded-full text-label-md hover:bg-red-50 transition-colors">Sign Out</button>
             </div>
           </div>
@@ -821,6 +806,23 @@ globalThis.tailwind.config = {
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- Profile Popover Menu (fixed so sidebar overflow never clips it) -->
+  <div id="profile-menu" class="hidden fixed w-56 bg-surface-panel border border-outline rounded-lg shadow-lg p-gutter-sm z-[70]">
+    <div class="px-gutter-sm py-gutter-xs border-b border-outline mb-gutter-xs">
+      <p id="profile-menu-name" class="text-label-md text-on-surface">Not signed in</p>
+      <p id="profile-menu-email" class="text-label-sm text-secondary-text truncate">Sign in to save &amp; chat</p>
+    </div>
+    <button type="button" id="open-auth-btn" class="w-full text-left px-gutter-sm py-gutter-xs rounded-sm text-body-sm text-on-surface hover:bg-surface-secondary flex items-center gap-gutter-sm">
+      <i data-lucide="user" class="w-4 h-4 text-primary"></i> <span id="open-auth-btn-label">Sign In / Account</span>
+    </button>
+    <a href="/docs" target="_blank" class="w-full text-left px-gutter-sm py-gutter-xs rounded-sm text-body-sm text-on-surface hover:bg-surface-secondary flex items-center gap-gutter-sm">
+      <i data-lucide="file-code" class="w-4 h-4 text-primary"></i> API Docs
+    </a>
+    <button type="button" id="logout-btn" class="hidden w-full text-left px-gutter-sm py-gutter-xs rounded-sm text-body-sm text-error hover:bg-surface-secondary flex items-center gap-gutter-sm">
+      <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
+    </button>
   </div>
 
   <!-- Go Premium Modal -->
@@ -2012,7 +2014,15 @@ globalThis.tailwind.config = {
       const profileMenu = document.getElementById('profile-menu');
       profileBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        const willOpen = profileMenu.classList.contains('hidden');
         profileMenu.classList.toggle('hidden');
+        if (willOpen) {
+          const rect = profileBtn.getBoundingClientRect();
+          const left = Math.min(rect.right + 8, window.innerWidth - 236);
+          const bottom = Math.max(12, window.innerHeight - rect.bottom);
+          profileMenu.style.left = `${Math.max(12, left)}px`;
+          profileMenu.style.bottom = `${bottom}px`;
+        }
       });
 
       document.addEventListener('click', () => {
@@ -2105,11 +2115,13 @@ globalThis.tailwind.config = {
           const homeName = document.getElementById('home-profile-name');
           const homeSub = document.getElementById('home-profile-sub');
           const homeSignIn = document.getElementById('home-signin-btn');
+          const homePsBtn = document.getElementById('home-profile-settings-btn');
           const homeLogoutBtn = document.getElementById('home-logout-btn');
           renderAvatarElement(homeAvatar, avatarUrl, initials);
           if (homeName) homeName.textContent = fullName;
           if (homeSub) homeSub.textContent = user.email || 'Signed in';
           if (homeSignIn) homeSignIn.classList.add('hidden');
+          if (homePsBtn) homePsBtn.classList.remove('hidden');
           if (homeLogoutBtn) homeLogoutBtn.classList.remove('hidden');
           // Sync chat message user avatars
           document.querySelectorAll('.user-avatar-badge').forEach(el => renderAvatarElement(el, avatarUrl, initials));
@@ -2136,11 +2148,13 @@ globalThis.tailwind.config = {
           const homeName = document.getElementById('home-profile-name');
           const homeSub = document.getElementById('home-profile-sub');
           const homeSignIn = document.getElementById('home-signin-btn');
+          const homePsBtn = document.getElementById('home-profile-settings-btn');
           const homeLogoutBtn = document.getElementById('home-logout-btn');
           renderAvatarElement(homeAvatar, null, '?');
           if (homeName) homeName.textContent = 'Guest';
           if (homeSub) homeSub.textContent = 'Sign in to save your chats';
           if (homeSignIn) homeSignIn.classList.remove('hidden');
+          if (homePsBtn) homePsBtn.classList.add('hidden');
           if (homeLogoutBtn) homeLogoutBtn.classList.add('hidden');
           document.querySelectorAll('.user-avatar-badge').forEach(el => renderAvatarElement(el, null, '?'));
         }
@@ -2681,6 +2695,7 @@ globalThis.tailwind.config = {
         showPage('new-chat');
       });
       document.getElementById('home-signin-btn')?.addEventListener('click', () => window.openAuthModal());
+      document.getElementById('home-profile-settings-btn')?.addEventListener('click', openProfileSettingsModal);
       document.getElementById('home-logout-btn')?.addEventListener('click', performLogout);
 
       // Page History: new chat button
