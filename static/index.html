@@ -323,6 +323,27 @@ globalThis.tailwind.config = {
         padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
       }
     }
+
+    /* Page view containers */
+    .page-view {
+      min-height: 0;
+      min-width: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .page-view.hidden { display: none !important; }
+    #dashboard-grid.full-page-mode {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    #dashboard-grid.full-page-mode #history-panel,
+    #dashboard-grid.full-page-mode #chat-workspace {
+      display: none !important;
+    }
+    @media (max-width: 767px) {
+      #dashboard-grid.full-page-mode {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-light-blue selection:text-deep-blue">
@@ -394,7 +415,7 @@ globalThis.tailwind.config = {
     </header>
 
     <!-- Main Three-Column Dashboard -->
-    <div id="dashboard-grid" class="flex-1 min-h-0 items-stretch">
+    <div id="dashboard-grid" class="full-page-mode flex-1 min-h-0 items-stretch">
 
       <!-- Column 1: Navigation Sidebar -->
       <aside id="nav-sidebar" class="hidden md:flex w-[72px] bg-surface-panel border border-outline rounded-lg py-gutter-lg px-gutter-sm flex-col justify-between items-center shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all duration-surface-enter">
@@ -635,6 +656,162 @@ globalThis.tailwind.config = {
         </div>
 
       </main>
+
+      <!-- PAGE: Home -->
+      <div id="page-home" class="page-view hidden bg-surface-panel border border-outline rounded-lg shadow-[0_1px_3px_rgba(15,23,42,0.04)] px-4 py-8 md:px-8">
+        <div class="max-w-2xl mx-auto space-y-6">
+          <!-- Hero -->
+          <div class="text-center space-y-3">
+            <div class="w-16 h-16 rounded-full bg-light-blue flex items-center justify-center mx-auto">
+              <svg viewBox="0 0 32 32" class="w-10 h-10 text-primary" fill="currentColor">
+                <path d="M16 3C16 10.18 21.82 16 29 16C21.82 16 16 21.82 16 29C16 21.82 10.18 16 3 16C10.18 16 16 10.18 16 3Z" opacity="0.25"></path>
+                <path d="M15 4.2C14.2 10.2 9.8 14.6 3.8 15.2C9.8 15.8 14.2 20.2 15 26.2V17H6.5C10.8 16.2 14.2 12.8 15 8.5V4.2Z"></path>
+                <path d="M17 4.2V15H27.8C22.2 14.2 17.8 9.8 17 4.2Z"></path>
+                <path d="M17 27.8C17.8 22.2 22.2 17.8 27.8 17H17V27.8Z" opacity="0.7"></path>
+              </svg>
+            </div>
+            <h2 class="font-headline text-headline-lg text-on-surface">Welcome to Vortex AI</h2>
+            <p class="text-body-md text-secondary-text">Your intelligent chat assistant powered by Gemini and Groq.</p>
+          </div>
+
+          <!-- Auth status card -->
+          <div id="home-auth-card" class="bg-surface border border-outline rounded-xl p-5 flex items-center justify-between gap-4 flex-wrap">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="home-profile-avatar" class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-label-md shrink-0">?</div>
+              <div class="min-w-0">
+                <p id="home-profile-name" class="text-label-md font-semibold text-on-surface truncate">Guest</p>
+                <p id="home-profile-sub" class="text-body-sm text-secondary-text truncate">Sign in to save your chats</p>
+              </div>
+            </div>
+            <div id="home-auth-actions" class="flex gap-2 shrink-0">
+              <button id="home-signin-btn" type="button" class="px-4 py-2 bg-primary text-on-primary rounded-full text-label-md hover:bg-deep-blue transition-colors">Sign In</button>
+              <button id="home-logout-btn" type="button" class="hidden px-4 py-2 border border-outline text-error rounded-full text-label-md hover:bg-red-50 transition-colors">Sign Out</button>
+            </div>
+          </div>
+
+          <!-- New Chat CTA -->
+          <button id="home-new-chat-btn" type="button" class="w-full py-4 bg-gradient-to-r from-deep-blue to-primary text-on-primary rounded-xl text-label-lg font-semibold hover:opacity-95 transition-opacity flex items-center justify-center gap-2 shadow-sm">
+            <i data-lucide="square-pen" class="w-5 h-5"></i>
+            Start New Chat
+          </button>
+
+          <!-- Stats row -->
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-surface border border-outline rounded-xl p-4 text-center">
+              <p id="home-conv-count" class="text-headline-lg text-primary font-bold">—</p>
+              <p class="text-body-sm text-secondary-text mt-1">Conversations</p>
+            </div>
+            <div class="bg-surface border border-outline rounded-xl p-4 text-center">
+              <p id="home-bm-count" class="text-headline-lg text-primary font-bold">—</p>
+              <p class="text-body-sm text-secondary-text mt-1">Bookmarks</p>
+            </div>
+          </div>
+
+          <!-- Recent conversations -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-headline text-title-md text-on-surface">Recent Conversations</h3>
+              <button type="button" onclick="showPage('chat-history')" class="text-label-sm text-primary hover:text-deep-blue transition-colors">View all</button>
+            </div>
+            <div id="home-recent-list" class="flex flex-col gap-2">
+              <p id="home-recent-empty" class="text-body-sm text-secondary-text">No conversations yet. Start chatting!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: Chat History (full page) -->
+      <div id="page-history" class="page-view hidden bg-surface-panel border border-outline rounded-lg shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+        <div class="h-full flex flex-col max-w-3xl mx-auto px-4 py-6 md:px-6">
+          <div class="flex items-center justify-between mb-5 shrink-0">
+            <h2 class="font-headline text-headline-md text-on-surface">Chat History</h2>
+            <button id="page-history-new-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-full text-label-md hover:bg-deep-blue transition-colors">
+              <i data-lucide="square-pen" class="w-4 h-4"></i> New Chat
+            </button>
+          </div>
+          <div class="relative mb-4 shrink-0">
+            <i data-lucide="search" class="w-4 h-4 text-secondary-text absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="page-history-search" type="search" placeholder="Search conversations..." class="w-full pl-9 pr-3 py-2 bg-surface border border-outline rounded-lg text-body-md text-on-surface placeholder:text-secondary-text focus:border-primary focus:ring-2 focus:ring-light-blue focus:outline-none">
+          </div>
+          <div id="page-history-list" class="flex-1 overflow-y-auto flex flex-col gap-2 pr-0.5">
+            <p id="page-history-empty" class="text-body-sm text-secondary-text">No conversations found.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: AI Tools -->
+      <div id="page-tools" class="page-view hidden bg-surface-panel border border-outline rounded-lg shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+        <div class="max-w-4xl mx-auto px-4 py-6 md:px-6">
+          <h2 class="font-headline text-headline-md text-on-surface mb-2">AI Tools</h2>
+          <p class="text-body-md text-secondary-text mb-6">All available tools and features in Vortex AI.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- AI Chat -->
+            <button type="button" onclick="showPage('new-chat')" class="text-left bg-surface border border-outline rounded-xl p-5 hover:border-primary hover:shadow-sm transition-all group">
+              <div class="w-10 h-10 rounded-lg bg-light-blue text-primary flex items-center justify-center mb-3 group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                <i data-lucide="message-circle" class="w-5 h-5"></i>
+              </div>
+              <p class="text-label-lg font-semibold text-on-surface mb-1">AI Chat</p>
+              <p class="text-body-sm text-secondary-text">Chat with Gemini or Groq AI models. Start a new conversation or continue an old one.</p>
+            </button>
+            <!-- Provider & Model Selection -->
+            <div class="text-left bg-surface border border-outline rounded-xl p-5">
+              <div class="w-10 h-10 rounded-lg bg-light-blue text-primary flex items-center justify-center mb-3">
+                <i data-lucide="cpu" class="w-5 h-5"></i>
+              </div>
+              <p class="text-label-lg font-semibold text-on-surface mb-1">AI Provider</p>
+              <p class="text-body-sm text-secondary-text mb-3">Currently using: <span id="tools-provider-label" class="text-primary font-medium">Gemini</span> — <span id="tools-model-label" class="text-primary font-medium">Gemini 3.1 Flash Lite</span></p>
+              <button type="button" onclick="showPage('new-chat')" class="text-label-sm text-primary hover:text-deep-blue transition-colors">Change in chat →</button>
+            </div>
+            <!-- API Key Management -->
+            <button type="button" id="tools-keys-btn" class="text-left bg-surface border border-outline rounded-xl p-5 hover:border-primary hover:shadow-sm transition-all group">
+              <div class="w-10 h-10 rounded-lg bg-light-blue text-primary flex items-center justify-center mb-3 group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                <i data-lucide="key" class="w-5 h-5"></i>
+              </div>
+              <p class="text-label-lg font-semibold text-on-surface mb-1">API Keys</p>
+              <p class="text-body-sm text-secondary-text">Configure your personal Gemini or Groq API keys for higher limits.</p>
+            </button>
+            <!-- Bookmarks -->
+            <button type="button" onclick="showPage('bookmarks')" class="text-left bg-surface border border-outline rounded-xl p-5 hover:border-primary hover:shadow-sm transition-all group">
+              <div class="w-10 h-10 rounded-lg bg-light-blue text-primary flex items-center justify-center mb-3 group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                <i data-lucide="bookmark" class="w-5 h-5"></i>
+              </div>
+              <p class="text-label-lg font-semibold text-on-surface mb-1">Bookmarks</p>
+              <p class="text-body-sm text-secondary-text">View and manage your saved AI responses. Jump back to bookmarked messages.</p>
+            </button>
+            <!-- Chat History -->
+            <button type="button" onclick="showPage('chat-history')" class="text-left bg-surface border border-outline rounded-xl p-5 hover:border-primary hover:shadow-sm transition-all group">
+              <div class="w-10 h-10 rounded-lg bg-light-blue text-primary flex items-center justify-center mb-3 group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                <i data-lucide="history" class="w-5 h-5"></i>
+              </div>
+              <p class="text-label-lg font-semibold text-on-surface mb-1">Chat History</p>
+              <p class="text-body-sm text-secondary-text">Browse all your previous conversations, search through them, and continue where you left off.</p>
+            </button>
+            <!-- Message Reactions -->
+            <div class="text-left bg-surface border border-outline rounded-xl p-5">
+              <div class="w-10 h-10 rounded-lg bg-light-blue text-primary flex items-center justify-center mb-3">
+                <i data-lucide="thumbs-up" class="w-5 h-5"></i>
+              </div>
+              <p class="text-label-lg font-semibold text-on-surface mb-1">Message Actions</p>
+              <p class="text-body-sm text-secondary-text">Like, dislike, copy, regenerate or bookmark any AI response in chat.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: Bookmarks (full page) -->
+      <div id="page-bookmarks" class="page-view hidden bg-surface-panel border border-outline rounded-lg shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+        <div class="h-full flex flex-col max-w-3xl mx-auto px-4 py-6 md:px-6">
+          <div class="flex items-center justify-between mb-5 shrink-0">
+            <h2 class="font-headline text-headline-md text-on-surface">Bookmarks</h2>
+            <button type="button" id="page-bm-refresh-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 border border-outline rounded-full text-label-sm text-secondary-text hover:text-primary hover:border-primary transition-colors">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
+            </button>
+          </div>
+          <div id="page-bookmarks-list" class="flex-1 overflow-y-auto flex flex-col gap-3 pr-0.5">
+            <p id="page-bm-empty" class="text-body-sm text-secondary-text">No bookmarks yet. Bookmark AI responses in chat!</p>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -850,14 +1027,268 @@ globalThis.tailwind.config = {
 
       navItems.forEach(btn => {
         btn.addEventListener('click', () => {
-          navItems.forEach(i => {
-            i.classList.remove('bg-light-blue', 'text-primary');
-            i.classList.add('text-secondary-text');
-          });
-          btn.classList.add('bg-light-blue', 'text-primary');
-          btn.classList.remove('text-secondary-text');
+          const navId = btn.dataset.nav;
+          if (!navId || navId === 'settings') return;
+          showPage(navId);
         });
       });
+
+      // ---- SPA Navigation Router ----
+      const PAGE_MAP = {
+        'home':         'page-home',
+        'new-chat':     'dashboard-grid',
+        'chat-history': 'page-history',
+        'ai-tools':     'page-tools',
+        'bookmarks':    'page-bookmarks',
+      };
+
+      function showPage(navId, pushHistory = true) {
+        if (!PAGE_MAP[navId]) navId = 'home';
+        const dg = document.getElementById('dashboard-grid');
+        dg.classList.remove('hidden');
+        dg.classList.toggle('full-page-mode', navId !== 'new-chat');
+
+        // Hide all page views, then show target if not new-chat
+        document.querySelectorAll('.page-view').forEach(el => el.classList.add('hidden'));
+        if (navId !== 'new-chat') {
+          const targetEl = document.getElementById(PAGE_MAP[navId]);
+          if (targetEl) targetEl.classList.remove('hidden');
+        }
+
+        // Update nav highlight
+        navItems.forEach(i => {
+          if (i.dataset.nav === 'settings') return;
+          i.classList.remove('bg-light-blue', 'text-primary');
+          i.classList.add('text-secondary-text');
+        });
+        document.querySelector(`[data-nav="${navId}"]`)?.classList.add('bg-light-blue', 'text-primary');
+        document.querySelector(`[data-nav="${navId}"]`)?.classList.remove('text-secondary-text');
+
+        // Browser history support
+        if (pushHistory && window._currentPage !== navId) {
+          try {
+            history.pushState({ page: navId }, '', `#${navId}`);
+          } catch {}
+        }
+
+        // Page-specific loading
+        if (navId === 'home') loadHomePage();
+        else if (navId === 'chat-history') loadChatHistoryPage();
+        else if (navId === 'bookmarks') loadBookmarksPage();
+        else if (navId === 'ai-tools') loadToolsPage();
+
+        window._currentPage = navId;
+      }
+      window.showPage = showPage;
+
+      window.addEventListener('popstate', (e) => {
+        const hashPage = (window.location.hash || '').replace('#', '');
+        const page = e.state?.page || (PAGE_MAP[hashPage] ? hashPage : 'home');
+        showPage(page, false);
+      });
+
+      // ---- Home Page ----
+      async function loadHomePage() {
+        // Update home auth card to match current user
+        const homeAvatar = document.getElementById('home-profile-avatar');
+        const homeName = document.getElementById('home-profile-name');
+        const homeSub = document.getElementById('home-profile-sub');
+        const homeSignIn = document.getElementById('home-signin-btn');
+        const homeLogout = document.getElementById('home-logout-btn');
+
+        const initialsEl = document.getElementById('profile-initials');
+        const nameLabel = document.getElementById('profile-name-label');
+        const isLoggedIn = nameLabel.textContent !== 'Guest';
+
+        if (isLoggedIn) {
+          homeAvatar.textContent = initialsEl.textContent;
+          homeName.textContent = nameLabel.textContent;
+          homeSub.textContent = 'Signed in';
+          homeSignIn.classList.add('hidden');
+          homeLogout.classList.remove('hidden');
+        } else {
+          homeAvatar.textContent = '?';
+          homeName.textContent = 'Guest';
+          homeSub.textContent = 'Sign in to save your chats';
+          homeSignIn.classList.remove('hidden');
+          homeLogout.classList.add('hidden');
+        }
+
+        // Load stats and recent convs
+        try {
+          const [convRes, bmRes] = await Promise.all([
+            fetch(`${API_BASE}/api/conversations`, { credentials: 'same-origin' }),
+            fetch(`${API_BASE}/api/conversations/bookmarks`, { credentials: 'same-origin' }),
+          ]);
+          if (convRes.ok) {
+            const d = await convRes.json();
+            const convs = d.conversations || [];
+            document.getElementById('home-conv-count').textContent = convs.length;
+            // Recent list
+            const recentList = document.getElementById('home-recent-list');
+            const recentEmpty = document.getElementById('home-recent-empty');
+            recentList.querySelectorAll('.home-conv-item').forEach(el => el.remove());
+            if (convs.length === 0) {
+              recentEmpty.classList.remove('hidden');
+            } else {
+              recentEmpty.classList.add('hidden');
+              convs.slice(0, 5).forEach(conv => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'home-conv-item text-left flex items-center gap-3 px-4 py-3 bg-surface-panel border border-outline rounded-xl hover:border-primary hover:bg-light-blue/20 transition-colors';
+                btn.innerHTML = `
+                  <div class="w-8 h-8 rounded-full bg-light-blue text-primary flex items-center justify-center shrink-0">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-label-md text-on-surface truncate">${escapeHtml(conv.title || 'Untitled')}</p>
+                    <p class="text-body-sm text-secondary-text">${conv.topic || 'general'}</p>
+                  </div>
+                  <i data-lucide="chevron-right" class="w-4 h-4 text-secondary-text shrink-0"></i>
+                `;
+                btn.addEventListener('click', () => {
+                  openConversation(conv.id, conv.title, conv.topic);
+                  showPage('new-chat');
+                });
+                recentList.appendChild(btn);
+              });
+              lucide.createIcons();
+            }
+          } else {
+            document.getElementById('home-conv-count').textContent = '—';
+          }
+          if (bmRes.ok) {
+            const d = await bmRes.json();
+            document.getElementById('home-bm-count').textContent = (d.bookmarks || []).length;
+          } else {
+            document.getElementById('home-bm-count').textContent = '—';
+          }
+        } catch {
+          document.getElementById('home-conv-count').textContent = '—';
+          document.getElementById('home-bm-count').textContent = '—';
+        }
+      }
+
+      // ---- Chat History Full Page ----
+      async function loadChatHistoryPage() {
+        const list = document.getElementById('page-history-list');
+        const emptyEl = document.getElementById('page-history-empty');
+        list.querySelectorAll('.ph-conv-item').forEach(el => el.remove());
+
+        try {
+          const res = await fetch(`${API_BASE}/api/conversations`, { credentials: 'same-origin' });
+          if (!res.ok) { emptyEl.textContent = 'Could not load conversations.'; emptyEl.classList.remove('hidden'); return; }
+          const data = await res.json();
+          const convs = data.conversations || [];
+          if (convs.length === 0) { emptyEl.classList.remove('hidden'); return; }
+          emptyEl.classList.add('hidden');
+          convs.forEach(conv => {
+            const item = document.createElement('div');
+            item.className = 'ph-conv-item flex items-center gap-3 px-4 py-3 bg-surface-panel border border-outline rounded-xl hover:border-primary transition-colors';
+            const date = conv.updated_at ? new Date(conv.updated_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+            item.innerHTML = `
+              <div class="w-9 h-9 rounded-full bg-light-blue text-primary flex items-center justify-center shrink-0">
+                <i data-lucide="message-circle" class="w-5 h-5"></i>
+              </div>
+              <div class="flex-1 min-w-0 cursor-pointer ph-open-btn">
+                <p class="text-label-md text-on-surface truncate">${escapeHtml(conv.title || 'Untitled')}</p>
+                <p class="text-body-sm text-secondary-text">${escapeHtml(conv.topic || 'general')}${date ? ' · ' + date : ''}</p>
+              </div>
+              <button type="button" class="ph-del-btn shrink-0 p-2 rounded-lg text-secondary-text hover:text-error hover:bg-red-50 transition-colors" aria-label="Delete">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            `;
+            item.querySelector('.ph-open-btn').addEventListener('click', () => {
+              openConversation(conv.id, conv.title, conv.topic);
+              showPage('new-chat');
+            });
+            item.querySelector('.ph-del-btn').addEventListener('click', async (e) => {
+              e.stopPropagation();
+              await deleteConversation(conv.id);
+              await loadChatHistoryPage();
+            });
+            list.appendChild(item);
+          });
+          lucide.createIcons();
+          // Wire up search
+          const searchEl = document.getElementById('page-history-search');
+          if (searchEl) {
+            searchEl.oninput = (e) => {
+              const q = e.target.value.toLowerCase();
+              list.querySelectorAll('.ph-conv-item').forEach(el => {
+                el.classList.toggle('hidden', !el.textContent.toLowerCase().includes(q));
+              });
+            };
+          }
+        } catch (err) {
+          emptyEl.textContent = 'Error loading conversations.';
+          emptyEl.classList.remove('hidden');
+        }
+      }
+
+      // ---- AI Tools Page ----
+      function loadToolsPage() {
+        const pSel = document.getElementById('provider-select');
+        const mSel = document.getElementById('model-select');
+        const toolProvEl = document.getElementById('tools-provider-label');
+        const toolModEl = document.getElementById('tools-model-label');
+        if (pSel && toolProvEl) toolProvEl.textContent = pSel.options[pSel.selectedIndex]?.text || 'Gemini';
+        if (mSel && toolModEl) toolModEl.textContent = mSel.options[mSel.selectedIndex]?.text || 'Gemini 3.1 Flash Lite';
+      }
+
+      // ---- Bookmarks Full Page ----
+      async function loadBookmarksPage() {
+        const list = document.getElementById('page-bookmarks-list');
+        const emptyEl = document.getElementById('page-bm-empty');
+        list.querySelectorAll('.pbm-item').forEach(el => el.remove());
+
+        try {
+          const res = await fetch(`${API_BASE}/api/conversations/bookmarks`, { credentials: 'same-origin' });
+          if (!res.ok) { emptyEl.textContent = 'Could not load bookmarks.'; emptyEl.classList.remove('hidden'); return; }
+          const data = await res.json();
+          const bms = data.bookmarks || [];
+          if (bms.length === 0) { emptyEl.classList.remove('hidden'); return; }
+          emptyEl.classList.add('hidden');
+
+          bms.forEach(bm => {
+            const msg = bm.messages;
+            const conv = msg?.conversations;
+            if (!msg || !conv) return;
+            const date = bm.created_at ? new Date(bm.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+            const item = document.createElement('div');
+            item.className = 'pbm-item bg-surface-panel border border-outline rounded-xl p-5 flex flex-col gap-3';
+            item.innerHTML = `
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex-1 min-w-0">
+                  <p class="text-label-md font-semibold text-primary truncate">${escapeHtml(conv.title || 'Chat')}</p>
+                  <p class="text-body-sm text-secondary-text mt-0.5">${date}</p>
+                </div>
+                <button type="button" class="pbm-del-btn shrink-0 p-2 rounded-lg text-secondary-text hover:text-error hover:bg-red-50 transition-colors" aria-label="Remove bookmark">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <p class="text-body-md text-on-surface line-clamp-4 bg-ai-bubble border border-light-blue rounded-lg px-4 py-3">${escapeHtml((msg.content || '').slice(0, 300))}${(msg.content || '').length > 300 ? '…' : ''}</p>
+              <button type="button" class="pbm-open-btn self-start inline-flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-full text-label-sm hover:bg-deep-blue transition-colors">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Open Conversation
+              </button>
+            `;
+            item.querySelector('.pbm-del-btn').addEventListener('click', async () => {
+              await removeBookmarkById(bm.message_id);
+              await loadBookmarks(); // refresh sidebar too
+              await loadBookmarksPage();
+            });
+            item.querySelector('.pbm-open-btn').addEventListener('click', () => {
+              openConversation(conv.id, conv.title, conv.topic, bm.message_id);
+              showPage('new-chat');
+            });
+            list.appendChild(item);
+          });
+          lucide.createIcons();
+        } catch {
+          emptyEl.textContent = 'Error loading bookmarks.';
+          emptyEl.classList.remove('hidden');
+        }
+      }
 
       // Search toggle
       const searchBtn = document.getElementById('toggle-search-btn');
@@ -1473,7 +1904,10 @@ globalThis.tailwind.config = {
       }
 
       document.getElementById('clear-chat-btn').addEventListener('click', resetChat);
-      document.getElementById('new-chat-nav').addEventListener('click', resetChat);
+      document.getElementById('new-chat-nav').addEventListener('click', () => {
+        resetChat();
+        showPage('new-chat');
+      });
 
       // Menus & Modals
       const notifBtn = document.getElementById('notif-btn');
@@ -1570,6 +2004,17 @@ globalThis.tailwind.config = {
           menuEmail.textContent = user.email || '';
           openAuthBtnLabel.textContent = 'Account';
           logoutBtn.classList.remove('hidden');
+          // Sync home page avatar
+          const homeAvatar = document.getElementById('home-profile-avatar');
+          const homeName = document.getElementById('home-profile-name');
+          const homeSub = document.getElementById('home-profile-sub');
+          const homeSignIn = document.getElementById('home-signin-btn');
+          const homeLogoutBtn = document.getElementById('home-logout-btn');
+          if (homeAvatar) homeAvatar.textContent = initials;
+          if (homeName) homeName.textContent = fullName;
+          if (homeSub) homeSub.textContent = user.email || 'Signed in';
+          if (homeSignIn) homeSignIn.classList.add('hidden');
+          if (homeLogoutBtn) homeLogoutBtn.classList.remove('hidden');
         } else {
           initialsEl.textContent = '?';
           nameLabel.textContent = 'Guest';
@@ -1577,10 +2022,23 @@ globalThis.tailwind.config = {
           menuEmail.textContent = 'Sign in to save & chat';
           openAuthBtnLabel.textContent = 'Sign In / Account';
           logoutBtn.classList.add('hidden');
+          // Sync home page avatar
+          const homeAvatar = document.getElementById('home-profile-avatar');
+          const homeName = document.getElementById('home-profile-name');
+          const homeSub = document.getElementById('home-profile-sub');
+          const homeSignIn = document.getElementById('home-signin-btn');
+          const homeLogoutBtn = document.getElementById('home-logout-btn');
+          if (homeAvatar) homeAvatar.textContent = '?';
+          if (homeName) homeName.textContent = 'Guest';
+          if (homeSub) homeSub.textContent = 'Sign in to save your chats';
+          if (homeSignIn) homeSignIn.classList.remove('hidden');
+          if (homeLogoutBtn) homeLogoutBtn.classList.add('hidden');
         }
       }
 
       async function checkSession() {
+        const hashPage = (window.location.hash || '').replace('#', '');
+        const initialPage = PAGE_MAP[hashPage] ? hashPage : 'home';
         try {
           const res = await fetch(`${API_BASE}/api/auth/me`, { credentials: 'same-origin' });
           if (res.ok) {
@@ -1591,11 +2049,15 @@ globalThis.tailwind.config = {
             await loadAiProviders();
             await loadBookmarks();
             await loadConversationList();
-            await loadLatestConversation();
+            if (initialPage === 'new-chat') {
+              await loadLatestConversation();
+            }
+            showPage(initialPage, false);
             return true;
           }
         } catch {}
         updateProfileUI(null, null);
+        showPage('home', false);
         authModal.classList.remove('hidden');
         return false;
       }
@@ -1660,6 +2122,8 @@ globalThis.tailwind.config = {
           await loadBookmarks();
           await loadConversationList();
           await loadLatestConversation();
+          // Navigate to Home after login
+          showPage('home');
         } catch {
           showAuthFeedback('Network error. Could not reach Vortex backend.');
         } finally {
@@ -1668,7 +2132,7 @@ globalThis.tailwind.config = {
         }
       });
 
-      logoutBtn.addEventListener('click', async () => {
+      async function performLogout() {
         profileMenu.classList.add('hidden');
         try {
           await fetch(`${API_BASE}/api/auth/logout`, {
@@ -1676,10 +2140,22 @@ globalThis.tailwind.config = {
             credentials: 'same-origin',
           });
         } finally {
+          currentConversationId = null;
+          bookmarkedMessageIds.clear();
+          document.querySelectorAll('#conv-history-list .conv-item').forEach(el => el.remove());
+          document.getElementById('empty-conv-hint')?.classList.remove('hidden');
+          document.querySelectorAll('#bookmarks-list .bookmark-item').forEach(el => el.remove());
+          document.getElementById('empty-bookmarks-hint')?.classList.remove('hidden');
+          document.querySelectorAll('#home-recent-list .home-conv-item').forEach(el => el.remove());
+          document.getElementById('home-recent-empty')?.classList.remove('hidden');
+          resetChat();
           updateProfileUI(null, null);
+          showPage('home', false);
           window.openAuthModal();
         }
-      });
+      }
+
+      logoutBtn.addEventListener('click', performLogout);
 
       // --- Phase 4: Multi-Provider & API Key Management ---
       const providerSelect = document.getElementById('provider-select');
@@ -1865,8 +2341,32 @@ globalThis.tailwind.config = {
         }
       });
 
-      // Bookmarks refresh button
+      // Bookmarks refresh button (sidebar)
       document.getElementById('refresh-bookmarks-btn')?.addEventListener('click', loadBookmarks);
+
+      // Home page buttons
+      document.getElementById('home-new-chat-btn')?.addEventListener('click', () => {
+        resetChat();
+        showPage('new-chat');
+      });
+      document.getElementById('home-signin-btn')?.addEventListener('click', () => window.openAuthModal());
+      document.getElementById('home-logout-btn')?.addEventListener('click', performLogout);
+
+      // Page History: new chat button
+      document.getElementById('page-history-new-btn')?.addEventListener('click', () => {
+        resetChat();
+        showPage('new-chat');
+      });
+
+      // Bookmarks page refresh button
+      document.getElementById('page-bm-refresh-btn')?.addEventListener('click', loadBookmarksPage);
+
+      // Tools page: keys button
+      document.getElementById('tools-keys-btn')?.addEventListener('click', async () => {
+        document.getElementById('keys-feedback')?.classList.add('hidden');
+        document.getElementById('keys-modal')?.classList.remove('hidden');
+        await loadAiProviders();
+      });
 
       await checkSession();
     });
