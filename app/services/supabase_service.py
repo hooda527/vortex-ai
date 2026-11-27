@@ -1,4 +1,5 @@
 import os
+import time
 from typing import Optional
 import httpx
 from dotenv import load_dotenv
@@ -187,3 +188,82 @@ def get_current_user(request: Request, response: Response) -> dict:
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Authentication required. Please sign in.",
     )
+
+
+def upload_user_avatar(
+    access_token: str,
+    user_id: str,
+    file_bytes: bytes,
+    content_type: str,
+    ext: str,
+    full_name: str = "",
+) -> str:
+    """Upload profile picture to Supabase Storage ('avatars' bucket) and save URL in profiles."""
+    url, anon_key = get_supabase_config()
+    if not url or not anon_key:
+        raise HTTPException(status_code=500, detail="Supabase is not configured.")
+
+    object_path = f"{user_id}/avatar.{ext}"
+    storage_headers = {
+        "apikey": anon_key,
+        "Authorization": f"Bearer {access_token}",
+        "Content-Type": content_type,
+        "x-upsert": "true",
+    }
+
+    with httpx.Client(timeout=20.0) as client:
+        up_resp = client.post(
+            f"{url}/storage/v1/object/avatars/{object_path}",
+            headers=storage_headers,
+            content=file_bytes,
+        )
+        if up_resp.status_code >= 400:
+            detail = _extract_error(up_resp, "Failed to upload image to Supabase Storage.")
+            raise HTTPException(status_code=up_resp.status_code, detail=detail)
+
+        public_url = f"{url}/storage/v1/object/public/avatars/{object_path}?v={int(time.time())}"
+
+        prof_headers = _headers(access_token)
+        prof_headers["Prefer"] = "return=representation"
+        patch_resp = client.patch(
+            f"{url}/rest/v1/profiles",
+            headers=prof_headers,
+            params={"id": f"eq.{user_id}"},
+            json={"avatar_url": public_url},
+        )
+        if patch_resp.status_code >= 400:
+            raise HTTPException(
+                status_code=patch_resp.status_code,
+                detail=_extract_error(patch_resp, "Uploaded image, but failed to update profile."),
+            )
+        rows = patch_resp.json() if patch_resp.text else []
+        if not rows:
+            upsert_headers = _headers(access_token)
+            upsert_headers["Prefer"] = "return=representation, resolution=merge-duplicates"
+            client.post(
+                f"{url}/rest/v1/profiles",
+                headers=upsert_headers,
+                json={"id": user_id, "full_name": full_name or "Vortex User", "avatar_url": public_url},
+            )
+
+    return public_url
+
+
+def delete_user_avatar(access_token: str, user_id: str) -> None:
+    """Clear avatar_url in public.profiles."""
+    url, _ = get_supabase_config()
+    if not url:
+        raise HTTPException(status_code=500, detail="Supabase is not configured.")
+
+    with httpx.Client(timeout=10.0) as client:
+        resp = client.patch(
+            f"{url}/rest/v1/profiles",
+            headers=_headers(access_token),
+            params={"id": f"eq.{user_id}"},
+            json={"avatar_url": None},
+        )
+        if resp.status_code >= 400:
+            raise HTTPException(
+                status_code=resp.status_code,
+                detail=_extract_error(resp, "Failed to remove profile picture."),
+            )

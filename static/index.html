@@ -464,7 +464,7 @@ globalThis.tailwind.config = {
           <!-- User Profile -->
           <div class="relative w-full flex justify-center">
             <button id="profile-btn" type="button" aria-label="User Profile" class="w-full h-11 rounded-full flex items-center justify-center gap-gutter-sm px-gutter-xs hover:bg-surface-secondary transition-colors">
-              <div id="profile-initials" class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-label-md shrink-0">?</div>
+              <div id="profile-initials" class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-label-md shrink-0 overflow-hidden">?</div>
               <span id="profile-name-label" class="nav-label hidden text-label-md text-on-surface truncate">Guest</span>
             </button>
 
@@ -685,7 +685,7 @@ globalThis.tailwind.config = {
           <!-- Auth status card -->
           <div id="home-auth-card" class="bg-surface border border-outline rounded-xl p-5 flex items-center justify-between gap-4 flex-wrap">
             <div class="flex items-center gap-3 min-w-0">
-              <div id="home-profile-avatar" class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-label-md shrink-0">?</div>
+              <div id="home-profile-avatar" class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-label-md shrink-0 overflow-hidden">?</div>
               <div class="min-w-0">
                 <p id="home-profile-name" class="text-label-md font-semibold text-on-surface truncate">Guest</p>
                 <p id="home-profile-sub" class="text-body-sm text-secondary-text truncate">Sign in to save your chats</p>
@@ -939,6 +939,75 @@ globalThis.tailwind.config = {
             <button type="button" id="save-groq-key-btn" class="px-3 py-1.5 bg-primary text-on-primary rounded-md text-label-sm hover:bg-deep-blue transition-colors">Save</button>
             <button type="button" id="del-groq-key-btn" class="hidden px-2.5 py-1.5 border border-outline text-error rounded-md text-label-sm hover:bg-red-50 transition-colors">Remove</button>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Settings Modal -->
+  <div id="profile-settings-modal" class="hidden fixed inset-0 bg-on-surface/40 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
+    <div class="bg-surface-panel border border-outline rounded-xl max-w-md w-full p-gutter-xl shadow-xl max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-8 h-8 rounded-full bg-light-blue text-primary flex items-center justify-center">
+            <i data-lucide="user-cog" class="w-4 h-4"></i>
+          </span>
+          <h3 class="font-headline text-headline-md text-on-surface">Profile Settings</h3>
+        </div>
+        <button type="button" id="close-profile-settings-modal" aria-label="Close profile settings" class="text-secondary-text hover:text-on-surface p-1 rounded-md">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="profile-settings-feedback" class="hidden rounded-md px-3 py-2 text-body-sm mb-gutter-md"></div>
+
+      <!-- Current Profile Summary -->
+      <div class="flex items-center gap-4 p-gutter-md rounded-lg border border-outline bg-surface mb-gutter-md">
+        <div id="ps-avatar-preview" class="w-16 h-16 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-headline-md shrink-0 overflow-hidden border-2 border-light-blue shadow-sm">?</div>
+        <div class="min-w-0 flex-1">
+          <p id="ps-user-name" class="text-label-lg font-semibold text-on-surface truncate">Vortex User</p>
+          <p id="ps-user-email" class="text-body-sm text-secondary-text truncate"></p>
+          <div class="flex items-center gap-2 mt-2 flex-wrap">
+            <label for="avatar-file-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-on-primary rounded-full text-label-sm hover:bg-deep-blue transition-colors">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Upload Photo</span>
+            </label>
+            <button type="button" id="remove-avatar-btn" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 border border-outline text-error rounded-full text-label-sm hover:bg-red-50 transition-colors">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>Remove</span>
+            </button>
+          </div>
+          <input id="avatar-file-input" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="hidden">
+        </div>
+      </div>
+
+      <p class="text-label-sm text-secondary-text mb-gutter-md">
+        Supported formats: JPG, JPEG, PNG, WEBP. Maximum file size: 5 MB.
+      </p>
+
+      <!-- Interactive Crop & Resize Editor (shown after selecting an image) -->
+      <div id="avatar-crop-section" class="hidden flex-col gap-3 p-gutter-md rounded-lg border border-light-blue bg-ai-bubble/50 mb-gutter-md">
+        <div class="flex items-center justify-between">
+          <span class="text-label-md font-semibold text-on-surface">Preview &amp; Crop</span>
+          <button type="button" id="avatar-crop-reset" class="text-label-sm text-primary hover:text-deep-blue">Reset</button>
+        </div>
+
+        <div class="flex justify-center">
+          <div class="relative w-48 h-48 rounded-full overflow-hidden border-2 border-primary shadow-md bg-surface-panel cursor-grab active:cursor-grabbing select-none">
+            <canvas id="avatar-crop-canvas" width="256" height="256" class="w-full h-full touch-none"></canvas>
+          </div>
+        </div>
+        <p class="text-label-sm text-secondary-text text-center">Drag image to reposition</p>
+
+        <div class="flex items-center gap-3">
+          <i data-lucide="zoom-out" class="w-4 h-4 text-secondary-text shrink-0"></i>
+          <input id="avatar-zoom-range" type="range" min="1" max="3" step="0.05" value="1" class="flex-1 accent-primary cursor-pointer">
+          <i data-lucide="zoom-in" class="w-4 h-4 text-secondary-text shrink-0"></i>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" id="avatar-crop-cancel" class="px-3 py-1.5 border border-outline bg-surface-panel rounded-md text-label-sm text-on-surface hover:bg-surface-secondary">Cancel</button>
+          <button type="button" id="avatar-crop-save" class="px-4 py-1.5 bg-primary text-on-primary rounded-md text-label-sm hover:bg-deep-blue transition-colors disabled:opacity-50">Save Photo</button>
         </div>
       </div>
     </div>
@@ -1335,6 +1404,19 @@ globalThis.tailwind.config = {
         });
       }
 
+      let currentUserAvatarUrl = null;
+      let currentUserInitials = '?';
+      let currentUserProfile = null;
+
+      function renderAvatarElement(el, avatarUrl, initials) {
+        if (!el) return;
+        if (avatarUrl) {
+          el.innerHTML = `<img src="${escapeHtml(avatarUrl)}" alt="Profile" class="w-full h-full object-cover rounded-full">`;
+        } else {
+          el.textContent = initials || '?';
+        }
+      }
+
       function appendUserMessage(text) {
         const userMsg = document.createElement('div');
         userMsg.className = 'flex items-start justify-end gap-gutter-md min-w-0';
@@ -1345,9 +1427,10 @@ globalThis.tailwind.config = {
               <p class="text-body-md user-msg-text"></p>
             </div>
           </div>
-          <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-label-md shrink-0 mt-5">AM</div>
+          <div class="user-avatar-badge w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-label-md shrink-0 mt-5 overflow-hidden">?</div>
         `;
         userMsg.querySelector('p').textContent = text || '(Empty input)';
+        renderAvatarElement(userMsg.querySelector('.user-avatar-badge'), currentUserAvatarUrl, currentUserInitials);
         chatMessages.appendChild(userMsg);
         scrollChatToBottom();
       }
@@ -2006,11 +2089,16 @@ globalThis.tailwind.config = {
         if (user) {
           const fullName = profile?.full_name || user.email?.split('@')[0] || 'Vortex User';
           const initials = fullName.split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase() || 'U';
-          initialsEl.textContent = initials;
+          const avatarUrl = profile?.avatar_url || null;
+          currentUserAvatarUrl = avatarUrl;
+          currentUserInitials = initials;
+          currentUserProfile = { user, profile: { ...(profile || {}), full_name: fullName, avatar_url: avatarUrl } };
+
+          renderAvatarElement(initialsEl, avatarUrl, initials);
           nameLabel.textContent = fullName;
           menuName.textContent = fullName;
           menuEmail.textContent = user.email || '';
-          openAuthBtnLabel.textContent = 'Account';
+          openAuthBtnLabel.textContent = 'Profile Settings';
           logoutBtn.classList.remove('hidden');
           // Sync home page avatar
           const homeAvatar = document.getElementById('home-profile-avatar');
@@ -2018,13 +2106,26 @@ globalThis.tailwind.config = {
           const homeSub = document.getElementById('home-profile-sub');
           const homeSignIn = document.getElementById('home-signin-btn');
           const homeLogoutBtn = document.getElementById('home-logout-btn');
-          if (homeAvatar) homeAvatar.textContent = initials;
+          renderAvatarElement(homeAvatar, avatarUrl, initials);
           if (homeName) homeName.textContent = fullName;
           if (homeSub) homeSub.textContent = user.email || 'Signed in';
           if (homeSignIn) homeSignIn.classList.add('hidden');
           if (homeLogoutBtn) homeLogoutBtn.classList.remove('hidden');
+          // Sync chat message user avatars
+          document.querySelectorAll('.user-avatar-badge').forEach(el => renderAvatarElement(el, avatarUrl, initials));
+          // Sync Profile Settings modal
+          renderAvatarElement(document.getElementById('ps-avatar-preview'), avatarUrl, initials);
+          const psName = document.getElementById('ps-user-name');
+          const psEmail = document.getElementById('ps-user-email');
+          const removeAvatarBtn = document.getElementById('remove-avatar-btn');
+          if (psName) psName.textContent = fullName;
+          if (psEmail) psEmail.textContent = user.email || '';
+          if (removeAvatarBtn) removeAvatarBtn.classList.toggle('hidden', !avatarUrl);
         } else {
-          initialsEl.textContent = '?';
+          currentUserAvatarUrl = null;
+          currentUserInitials = '?';
+          currentUserProfile = null;
+          renderAvatarElement(initialsEl, null, '?');
           nameLabel.textContent = 'Guest';
           menuName.textContent = 'Not signed in';
           menuEmail.textContent = 'Sign in to save & chat';
@@ -2036,11 +2137,12 @@ globalThis.tailwind.config = {
           const homeSub = document.getElementById('home-profile-sub');
           const homeSignIn = document.getElementById('home-signin-btn');
           const homeLogoutBtn = document.getElementById('home-logout-btn');
-          if (homeAvatar) homeAvatar.textContent = '?';
+          renderAvatarElement(homeAvatar, null, '?');
           if (homeName) homeName.textContent = 'Guest';
           if (homeSub) homeSub.textContent = 'Sign in to save your chats';
           if (homeSignIn) homeSignIn.classList.remove('hidden');
           if (homeLogoutBtn) homeLogoutBtn.classList.add('hidden');
+          document.querySelectorAll('.user-avatar-badge').forEach(el => renderAvatarElement(el, null, '?'));
         }
       }
 
@@ -2075,7 +2177,228 @@ globalThis.tailwind.config = {
       document.getElementById('close-auth-modal').addEventListener('click', () => authModal.classList.add('hidden'));
       openAuthBtn.addEventListener('click', () => {
         profileMenu.classList.add('hidden');
-        window.openAuthModal();
+        if (currentUserProfile?.user) {
+          openProfileSettingsModal();
+        } else {
+          window.openAuthModal();
+        }
+      });
+
+      // --- Profile Settings & Avatar Upload / Crop ---
+      const profileSettingsModal = document.getElementById('profile-settings-modal');
+      const psFeedback = document.getElementById('profile-settings-feedback');
+      const avatarFileInput = document.getElementById('avatar-file-input');
+      const avatarCropSection = document.getElementById('avatar-crop-section');
+      const avatarCropCanvas = document.getElementById('avatar-crop-canvas');
+      const avatarZoomRange = document.getElementById('avatar-zoom-range');
+      const avatarCropSaveBtn = document.getElementById('avatar-crop-save');
+      const removeAvatarBtn = document.getElementById('remove-avatar-btn');
+
+      let cropImg = null;
+      let cropMimeType = 'image/jpeg';
+      let cropZoom = 1;
+      let cropOffsetX = 0;
+      let cropOffsetY = 0;
+      let isDraggingCrop = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+
+      function showPsFeedback(msg, isError = true) {
+        if (!psFeedback) return;
+        psFeedback.textContent = msg;
+        psFeedback.className = isError
+          ? 'rounded-md px-3 py-2 text-body-sm mb-gutter-md bg-red-50 border border-red-200 text-error'
+          : 'rounded-md px-3 py-2 text-body-sm mb-gutter-md bg-ai-bubble border border-light-blue text-primary';
+        psFeedback.classList.remove('hidden');
+      }
+
+      function clearPsFeedback() {
+        psFeedback?.classList.add('hidden');
+      }
+
+      function resetCropper() {
+        cropImg = null;
+        cropZoom = 1;
+        cropOffsetX = 0;
+        cropOffsetY = 0;
+        if (avatarZoomRange) avatarZoomRange.value = '1';
+        if (avatarFileInput) avatarFileInput.value = '';
+        avatarCropSection?.classList.add('hidden');
+        avatarCropSection?.classList.remove('flex');
+      }
+
+      function openProfileSettingsModal() {
+        clearPsFeedback();
+        resetCropper();
+        profileSettingsModal?.classList.remove('hidden');
+        lucide.createIcons();
+      }
+
+      function drawCropCanvas() {
+        if (!cropImg || !avatarCropCanvas) return;
+        const ctx = avatarCropCanvas.getContext('2d');
+        const size = avatarCropCanvas.width;
+        ctx.clearRect(0, 0, size, size);
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillRect(0, 0, size, size);
+
+        const baseScale = Math.max(size / cropImg.width, size / cropImg.height);
+        const scale = baseScale * cropZoom;
+        const drawW = cropImg.width * scale;
+        const drawH = cropImg.height * scale;
+
+        const maxShiftX = Math.max(0, (drawW - size) / 2);
+        const maxShiftY = Math.max(0, (drawH - size) / 2);
+        cropOffsetX = Math.max(-maxShiftX, Math.min(maxShiftX, cropOffsetX));
+        cropOffsetY = Math.max(-maxShiftY, Math.min(maxShiftY, cropOffsetY));
+
+        const x = (size - drawW) / 2 + cropOffsetX;
+        const y = (size - drawH) / 2 + cropOffsetY;
+        ctx.drawImage(cropImg, x, y, drawW, drawH);
+      }
+
+      document.getElementById('close-profile-settings-modal')?.addEventListener('click', () => {
+        profileSettingsModal?.classList.add('hidden');
+        resetCropper();
+      });
+
+      avatarFileInput?.addEventListener('change', (e) => {
+        clearPsFeedback();
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        const allowedExts = ['jpg', 'jpeg', 'png', 'webp'];
+        if (!allowedMimes.includes(file.type.toLowerCase()) && !allowedExts.includes(ext)) {
+          showPsFeedback('Invalid format. Please choose a JPG, JPEG, PNG, or WEBP image.');
+          avatarFileInput.value = '';
+          return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          showPsFeedback('File is too large. Maximum allowed size is 5 MB.');
+          avatarFileInput.value = '';
+          return;
+        }
+
+        cropMimeType = file.type === 'image/png' ? 'image/png' : (file.type === 'image/webp' ? 'image/webp' : 'image/jpeg');
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            cropImg = img;
+            cropZoom = 1;
+            cropOffsetX = 0;
+            cropOffsetY = 0;
+            if (avatarZoomRange) avatarZoomRange.value = '1';
+            avatarCropSection?.classList.remove('hidden');
+            avatarCropSection?.classList.add('flex');
+            drawCropCanvas();
+          };
+          img.onerror = () => showPsFeedback('Could not read the selected image file.');
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      avatarZoomRange?.addEventListener('input', (e) => {
+        cropZoom = parseFloat(e.target.value) || 1;
+        drawCropCanvas();
+      });
+
+      document.getElementById('avatar-crop-reset')?.addEventListener('click', () => {
+        cropZoom = 1;
+        cropOffsetX = 0;
+        cropOffsetY = 0;
+        if (avatarZoomRange) avatarZoomRange.value = '1';
+        drawCropCanvas();
+      });
+
+      document.getElementById('avatar-crop-cancel')?.addEventListener('click', resetCropper);
+
+      avatarCropCanvas?.addEventListener('pointerdown', (e) => {
+        isDraggingCrop = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        avatarCropCanvas.setPointerCapture(e.pointerId);
+      });
+      avatarCropCanvas?.addEventListener('pointermove', (e) => {
+        if (!isDraggingCrop) return;
+        const rect = avatarCropCanvas.getBoundingClientRect();
+        const factor = avatarCropCanvas.width / (rect.width || 192);
+        cropOffsetX += (e.clientX - dragStartX) * factor;
+        cropOffsetY += (e.clientY - dragStartY) * factor;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        drawCropCanvas();
+      });
+      avatarCropCanvas?.addEventListener('pointerup', () => { isDraggingCrop = false; });
+      avatarCropCanvas?.addEventListener('pointercancel', () => { isDraggingCrop = false; });
+
+      avatarCropSaveBtn?.addEventListener('click', async () => {
+        if (!cropImg || !avatarCropCanvas) return;
+        clearPsFeedback();
+        avatarCropSaveBtn.disabled = true;
+        avatarCropSaveBtn.textContent = 'Uploading...';
+
+        try {
+          const blob = await new Promise((resolve) => avatarCropCanvas.toBlob(resolve, cropMimeType, 0.92));
+          if (!blob) throw new Error('Could not process image.');
+          if (blob.size > 5 * 1024 * 1024) {
+            showPsFeedback('Processed image exceeds 5 MB. Please choose a smaller image.');
+            return;
+          }
+          const ext = cropMimeType === 'image/png' ? 'png' : (cropMimeType === 'image/webp' ? 'webp' : 'jpg');
+          const fd = new FormData();
+          fd.append('file', blob, `avatar.${ext}`);
+
+          const res = await fetch(`${API_BASE}/api/auth/avatar`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            body: fd,
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showPsFeedback(data.detail || 'Upload failed.');
+            return;
+          }
+          if (currentUserProfile) {
+            currentUserProfile.profile.avatar_url = data.avatar_url;
+            updateProfileUI(currentUserProfile.user, currentUserProfile.profile);
+          }
+          resetCropper();
+          showPsFeedback('Profile picture updated!', false);
+        } catch {
+          showPsFeedback('Network error while uploading profile picture.');
+        } finally {
+          avatarCropSaveBtn.disabled = false;
+          avatarCropSaveBtn.textContent = 'Save Photo';
+        }
+      });
+
+      removeAvatarBtn?.addEventListener('click', async () => {
+        clearPsFeedback();
+        removeAvatarBtn.disabled = true;
+        try {
+          const res = await fetch(`${API_BASE}/api/auth/avatar`, {
+            method: 'DELETE',
+            credentials: 'same-origin',
+          });
+          if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            showPsFeedback(data.detail || 'Could not remove profile picture.');
+            return;
+          }
+          if (currentUserProfile) {
+            currentUserProfile.profile.avatar_url = null;
+            updateProfileUI(currentUserProfile.user, currentUserProfile.profile);
+          }
+          showPsFeedback('Profile picture removed.', false);
+        } catch {
+          showPsFeedback('Network error while removing profile picture.');
+        } finally {
+          removeAvatarBtn.disabled = false;
+        }
       });
 
       authForm.addEventListener('submit', async (e) => {

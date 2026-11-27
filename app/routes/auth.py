@@ -1,14 +1,16 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel
 from app.services.supabase_service import (
     ACCESS_COOKIE,
     clear_auth_cookies,
+    delete_user_avatar,
     fetch_user_and_profile,
     get_current_user,
     set_auth_cookies,
     supabase_login,
     supabase_logout,
     supabase_signup,
+    upload_user_avatar,
 )
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
@@ -109,3 +111,61 @@ def me(current_user: dict = Depends(get_current_user)):
             "created_at": profile.get("created_at"),
         },
     }
+
+
+MAX_AVATAR_BYTES = 5 * 1024 * 1024  # 5 MB
+
+
+def _detect_image_format(data: bytes) -> tuple[str, str]:
+    """Verify image magic bytes for JPG/JPEG, PNG, or WEBP."""
+    if len(data) >= 3 and data[:3] == b"\xff\xd8\xff":
+        return "jpg", "image/jpeg"
+    if len(data) >= 8 and data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "png", "image/png"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "webp", "image/webp"
+    raise HTTPException(
+        status_code=400,
+        detail="Unsupported image format. Please upload a JPG, JPEG, PNG, or WEBP file.",
+    )
+
+
+@router.post("/avatar")
+async def upload_avatar(
+    file: UploadFile = File(...),
+    current_user: dict = Depends(get_current_user),
+):
+    allowed_types = {"image/jpeg", "image/jpg", "image/png", "image/webp"}
+    if file.content_type and file.content_type.lower() not in allowed_types:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported file type. Allowed formats: JPG, JPEG, PNG, WEBP.",
+        )
+
+    data = await file.read(MAX_AVATAR_BYTES + 1)
+    if not data:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+    if len(data) > MAX_AVATAR_BYTES:
+        raise HTTPException(status_code=400, detail="Image exceeds the maximum 5 MB size limit.")
+
+    ext, content_type = _detect_image_format(data)
+    user = current_user["user"]
+    profile = current_user.get("profile") or {}
+    full_name = profile.get("full_name") or user.get("user_metadata", {}).get("full_name") or "Vortex User"
+
+    avatar_url = upload_user_avatar(
+        access_token=current_user["access_token"],
+        user_id=user["id"],
+        file_bytes=data,
+        content_type=content_type,
+        ext=ext,
+        full_name=full_name,
+    )
+    return {"status": "ok", "avatar_url": avatar_url}
+
+
+@router.delete("/avatar")
+def remove_avatar(current_user: dict = Depends(get_current_user)):
+    user = current_user["user"]
+    delete_user_avatar(access_token=current_user["access_token"], user_id=user["id"])
+    return {"status": "ok", "avatar_url": None}
