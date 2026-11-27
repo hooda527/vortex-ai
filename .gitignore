@@ -1,0 +1,19 @@
+# Environment & secrets
+.env
+.env.*
+.vortex_user_keys.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

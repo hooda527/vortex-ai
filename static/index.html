@@ -1,0 +1,1874 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vortex — AI Chatbot Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'deep-blue': '#1D4ED8',
+        'on-deep-blue': '#FFFFFF',
+        'accent-blue': '#3B82F6',
+        'light-blue': '#DBEAFE',
+        'on-light-blue': '#1D4ED8',
+        'surface': '#F8FAFC',
+        'on-surface': '#0F172A',
+        'surface-panel': '#FFFFFF',
+        'on-surface-panel': '#0F172A',
+        'surface-secondary': '#F1F5F9',
+        'on-surface-secondary': '#0F172A',
+        'chat-bg': '#F8FAFC',
+        'ai-bubble': '#EFF6FF',
+        'on-ai-bubble': '#0F172A',
+        'user-bubble': '#2563EB',
+        'on-user-bubble': '#FFFFFF',
+        'secondary-text': '#64748B',
+        'outline': '#E2E8F0',
+        'white': '#FFFFFF',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #app-shell {
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+    }
+
+    #dashboard-grid {
+      display: grid;
+      grid-template-columns: auto 18.75rem minmax(0, 1fr);
+      gap: 1rem;
+      min-height: 0;
+      min-width: 0;
+      flex: 1 1 0%;
+      overflow: hidden;
+    }
+
+    #nav-sidebar {
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    #history-panel {
+      min-height: 0;
+      min-width: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    #chat-workspace {
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    #chat-messages {
+      min-height: 0;
+      min-width: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Prevent long words, URLs, or code blocks from causing horizontal overflow */
+    .ai-content,
+    .ai-content p,
+    .ai-content li,
+    .user-msg-text {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .ai-content pre {
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Large desktop (1440px and above) */
+    @media (min-width: 1440px) {
+      #app-shell {
+        max-width: 90rem;
+        padding: 1rem;
+        gap: 1rem;
+      }
+      #dashboard-grid {
+        grid-template-columns: auto 18.75rem minmax(0, 1fr);
+        gap: 1rem;
+      }
+    }
+
+    /* Desktop and laptop (1024px - 1439px) */
+    @media (min-width: 1024px) and (max-width: 1439px) {
+      #app-shell {
+        padding: 0.75rem;
+        gap: 0.75rem;
+      }
+      #dashboard-grid {
+        grid-template-columns: auto 16.25rem minmax(0, 1fr);
+        gap: 0.75rem;
+      }
+    }
+
+    /* Tablet (768px - 1023px) */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      #app-shell {
+        padding: 0.625rem;
+        gap: 0.625rem;
+      }
+      #dashboard-grid {
+        grid-template-columns: auto 13.75rem minmax(0, 1fr);
+        gap: 0.625rem;
+      }
+      #dashboard-grid.history-collapsed {
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+      #dashboard-grid.history-collapsed #history-panel {
+        display: none;
+      }
+      #nav-sidebar {
+        width: 4rem;
+      }
+    }
+
+    /* Mobile (below 768px): single-column chat + toggleable drawers */
+    @media (max-width: 767px) {
+      #app-shell {
+        padding: 0.5rem;
+        padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+        gap: 0.5rem;
+      }
+      #dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+      }
+      #nav-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(15.5rem, 80vw) !important;
+        max-width: 80vw;
+        height: 100dvh;
+        z-index: 60;
+        border-radius: 0 0.75rem 0.75rem 0;
+        transform: translateX(-105%);
+        transition: transform 200ms ease-out;
+        display: flex !important;
+      }
+      #nav-sidebar.drawer-open {
+        transform: translateX(0);
+      }
+      #nav-sidebar .nav-label {
+        display: inline !important;
+      }
+      #nav-sidebar .nav-item {
+        justify-content: flex-start !important;
+      }
+      #history-panel {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(20rem, 86vw);
+        max-width: 86vw;
+        height: 100dvh;
+        z-index: 60;
+        border-radius: 0 0.75rem 0.75rem 0;
+        transform: translateX(-105%);
+        transition: transform 200ms ease-out;
+        display: flex !important;
+      }
+      #history-panel.drawer-open {
+        transform: translateX(0);
+      }
+      #profile-menu {
+        left: 0.5rem;
+        bottom: 4.5rem;
+        margin-left: 0;
+      }
+    }
+
+    /* Small mobile (below 480px) */
+    @media (max-width: 479px) {
+      #app-shell {
+        padding: 0.375rem;
+        padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+        gap: 0.375rem;
+      }
+      #top-header {
+        padding: 0.5rem 0.75rem;
+      }
+      #workspace-header {
+        padding: 0.5rem 0.75rem;
+        gap: 0.5rem;
+      }
+      #workspace-controls select,
+      #workspace-controls button {
+        font-size: 0.75rem;
+        min-height: 2.25rem;
+      }
+      #chat-messages {
+        padding: 0.75rem;
+        gap: 1rem;
+      }
+      #composer-wrap {
+        padding: 0.375rem 0.625rem max(0.5rem, env(safe-area-inset-bottom));
+      }
+      #composer-form {
+        padding: 0.375rem 0.5rem 0.375rem 0.875rem;
+      }
+      #send-btn {
+        width: 2.5rem;
+        height: 2.5rem;
+      }
+    }
+
+    /* Compact landscape viewports (mobile/small screens rotated) */
+    @media (max-height: 540px) and (orientation: landscape) {
+      #app-shell {
+        padding: 0.375rem;
+        gap: 0.375rem;
+      }
+      #top-header,
+      #workspace-header {
+        padding-top: 0.375rem;
+        padding-bottom: 0.375rem;
+      }
+      #chat-messages {
+        padding: 0.625rem 0.875rem;
+        gap: 0.75rem;
+      }
+      #composer-wrap {
+        padding-top: 0.25rem;
+        padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-light-blue selection:text-deep-blue">
+
+  <!-- Mobile Drawer Backdrop -->
+  <div id="drawer-backdrop" class="hidden fixed inset-0 bg-on-surface/40 backdrop-blur-[1px] z-50 md:hidden" aria-hidden="true"></div>
+
+  <!-- Root App Shell -->
+  <div id="app-shell" class="flex flex-col bg-surface mx-auto gap-gutter-md">
+
+    <!-- Top Navigation Bar -->
+    <header id="top-header" class="shrink-0 flex items-center justify-between gap-gutter-sm md:gap-gutter-md px-gutter-lg md:px-gutter-xl py-gutter-md bg-surface-panel border border-outline rounded-lg shadow-[0_1px_3px_rgba(15,23,42,0.04)] relative z-30">
+      <!-- Left: Mobile Drawer Toggles + Vortex Brand -->
+      <div class="flex items-center gap-gutter-sm md:gap-gutter-md min-w-0">
+        <button id="mobile-nav-btn" type="button" aria-label="Open navigation menu" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-md text-secondary-text hover:text-primary hover:bg-light-blue/50 transition-colors shrink-0">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <button id="mobile-history-btn" type="button" aria-label="Open chat history" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-md text-secondary-text hover:text-primary hover:bg-light-blue/50 transition-colors shrink-0">
+          <i data-lucide="history" class="w-5 h-5"></i>
+        </button>
+        <button id="tablet-history-toggle-btn" type="button" title="Toggle History Panel" aria-label="Toggle History Panel" class="hidden md:inline-flex lg:hidden items-center justify-center w-9 h-9 rounded-md text-secondary-text hover:text-primary hover:bg-light-blue/50 transition-colors shrink-0">
+          <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+        </button>
+        <div class="w-9 h-9 rounded-full bg-light-blue flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg viewBox="0 0 32 32" class="w-6 h-6 text-primary" fill="currentColor">
+            <path d="M16 3C16 10.18 21.82 16 29 16C21.82 16 16 21.82 16 29C16 21.82 10.18 16 3 16C10.18 16 16 10.18 16 3Z" opacity="0.25"></path>
+            <path d="M15 4.2C14.2 10.2 9.8 14.6 3.8 15.2C9.8 15.8 14.2 20.2 15 26.2V17H6.5C10.8 16.2 14.2 12.8 15 8.5V4.2Z"></path>
+            <path d="M17 4.2V15H27.8C22.2 14.2 17.8 9.8 17 4.2Z"></path>
+            <path d="M17 27.8C17.8 22.2 22.2 17.8 27.8 17H17V27.8Z" opacity="0.7"></path>
+          </svg>
+        </div>
+        <span class="font-headline text-headline-lg text-on-surface tracking-tight">Vortex</span>
+        <span id="backend-status-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-label-sm bg-surface-secondary text-secondary-text border border-outline">
+          <span id="backend-status-dot" class="w-2 h-2 rounded-full bg-secondary-text"></span>
+          <span id="backend-status-text">Checking API...</span>
+        </span>
+      </div>
+
+      <!-- Right: Notification Bell & Go Premium -->
+      <div class="flex items-center gap-gutter-sm md:gap-gutter-md shrink-0">
+        <!-- Notifications -->
+        <div class="relative">
+          <button id="notif-btn" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full text-secondary-text hover:text-primary hover:bg-light-blue/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue transition-colors duration-state-change">
+            <i data-lucide="bell" class="w-5 h-5"></i>
+            <span class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-primary ring-2 ring-white"></span>
+          </button>
+
+          <!-- Notification Popover -->
+          <div id="notif-menu" class="hidden absolute right-0 mt-gutter-sm w-80 bg-surface-panel border border-outline rounded-lg shadow-lg p-gutter-md z-40">
+            <div class="flex items-center justify-between pb-gutter-sm border-b border-outline mb-gutter-sm">
+              <span class="font-headline text-title-md text-on-surface">Notifications</span>
+              <button type="button" id="mark-read-btn" class="text-label-sm text-primary hover:text-deep-blue">Mark all read</button>
+            </div>
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="p-gutter-sm rounded-md bg-ai-bubble border border-light-blue">
+                <p class="text-label-md text-on-surface">Vortex Backend Connected</p>
+                <p class="text-body-sm text-secondary-text">FastAPI + Gemini service ready on /api/chat.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Go Premium CTA -->
+        <button id="premium-btn" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md md:px-gutter-lg py-gutter-sm bg-gradient-to-r from-deep-blue to-primary text-on-primary rounded-full shadow-sm hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue focus-visible:ring-offset-2 transition-opacity duration-state-change whitespace-nowrap shrink-0">
+          <i data-lucide="sparkles" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span class="text-label-md whitespace-nowrap">Go Premium</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Three-Column Dashboard -->
+    <div id="dashboard-grid" class="flex-1 min-h-0 items-stretch">
+
+      <!-- Column 1: Navigation Sidebar -->
+      <aside id="nav-sidebar" class="hidden md:flex w-[72px] bg-surface-panel border border-outline rounded-lg py-gutter-lg px-gutter-sm flex-col justify-between items-center shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all duration-surface-enter">
+        <!-- Mobile Drawer Header -->
+        <div class="w-full flex md:hidden items-center justify-between pb-gutter-sm mb-gutter-sm border-b border-outline">
+          <span class="font-headline text-title-md text-on-surface px-1">Menu</span>
+          <button id="close-nav-drawer-btn" type="button" aria-label="Close navigation menu" class="w-9 h-9 rounded-md flex items-center justify-center text-secondary-text hover:text-on-surface hover:bg-surface-secondary">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <!-- Top Nav Group -->
+        <nav aria-label="Primary navigation" class="w-full flex flex-col items-center gap-gutter-sm">
+          <button type="button" data-nav="home" title="Home" aria-label="Home" class="nav-item w-full h-11 rounded-full flex items-center justify-center gap-gutter-md px-gutter-sm text-secondary-text hover:text-primary hover:bg-light-blue/40 transition-colors duration-state-change">
+            <i data-lucide="home" class="w-5 h-5 shrink-0"></i>
+            <span class="nav-label hidden text-label-md truncate">Home</span>
+          </button>
+
+          <button type="button" id="new-chat-nav" data-nav="new-chat" title="New Chat" aria-label="New Chat" class="nav-item w-full h-11 rounded-full flex items-center justify-center gap-gutter-md px-gutter-sm bg-light-blue text-primary transition-colors duration-state-change">
+            <i data-lucide="square-pen" class="w-5 h-5 shrink-0"></i>
+            <span class="nav-label hidden text-label-md truncate">New Chat</span>
+          </button>
+
+          <button type="button" data-nav="chat-history" title="Chat History" aria-label="Chat History" class="nav-item w-full h-11 rounded-full flex items-center justify-center gap-gutter-md px-gutter-sm text-secondary-text hover:text-primary hover:bg-light-blue/40 transition-colors duration-state-change">
+            <i data-lucide="message-square" class="w-5 h-5 shrink-0"></i>
+            <span class="nav-label hidden text-label-md truncate">Chat History</span>
+          </button>
+
+          <button type="button" data-nav="ai-tools" title="AI Tools" aria-label="AI Tools" class="nav-item w-full h-11 rounded-full flex items-center justify-center gap-gutter-md px-gutter-sm text-secondary-text hover:text-primary hover:bg-light-blue/40 transition-colors duration-state-change">
+            <i data-lucide="bot" class="w-5 h-5 shrink-0"></i>
+            <span class="nav-label hidden text-label-md truncate">AI Tools</span>
+          </button>
+
+          <button type="button" data-nav="bookmarks" title="Bookmarks" aria-label="Bookmarks" class="nav-item w-full h-11 rounded-full flex items-center justify-center gap-gutter-md px-gutter-sm text-secondary-text hover:text-primary hover:bg-light-blue/40 transition-colors duration-state-change">
+            <i data-lucide="bookmark" class="w-5 h-5 shrink-0"></i>
+            <span class="nav-label hidden text-label-md truncate">Bookmarks</span>
+          </button>
+        </nav>
+
+        <!-- Bottom Nav Group -->
+        <div class="w-full flex flex-col items-center gap-gutter-sm pt-gutter-md border-t border-outline">
+          <button type="button" data-nav="settings" title="Settings" aria-label="Settings" class="nav-item w-full h-11 rounded-full flex items-center justify-center gap-gutter-md px-gutter-sm text-secondary-text hover:text-primary hover:bg-light-blue/40 transition-colors duration-state-change">
+            <i data-lucide="settings" class="w-5 h-5 shrink-0"></i>
+            <span class="nav-label hidden text-label-md truncate">Settings</span>
+          </button>
+
+          <!-- User Profile -->
+          <div class="relative w-full flex justify-center">
+            <button id="profile-btn" type="button" aria-label="User Profile" class="w-full h-11 rounded-full flex items-center justify-center gap-gutter-sm px-gutter-xs hover:bg-surface-secondary transition-colors">
+              <div id="profile-initials" class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-label-md shrink-0">?</div>
+              <span id="profile-name-label" class="nav-label hidden text-label-md text-on-surface truncate">Guest</span>
+            </button>
+
+            <div id="profile-menu" class="hidden absolute left-full bottom-0 ml-gutter-sm w-56 bg-surface-panel border border-outline rounded-lg shadow-lg p-gutter-sm z-40">
+              <div class="px-gutter-sm py-gutter-xs border-b border-outline mb-gutter-xs">
+                <p id="profile-menu-name" class="text-label-md text-on-surface">Not signed in</p>
+                <p id="profile-menu-email" class="text-label-sm text-secondary-text truncate">Sign in to save &amp; chat</p>
+              </div>
+              <button type="button" id="open-auth-btn" class="w-full text-left px-gutter-sm py-gutter-xs rounded-sm text-body-sm text-on-surface hover:bg-surface-secondary flex items-center gap-gutter-sm">
+                <i data-lucide="user" class="w-4 h-4 text-primary"></i> <span id="open-auth-btn-label">Sign In / Account</span>
+              </button>
+              <a href="/docs" target="_blank" class="w-full text-left px-gutter-sm py-gutter-xs rounded-sm text-body-sm text-on-surface hover:bg-surface-secondary flex items-center gap-gutter-sm">
+                <i data-lucide="file-code" class="w-4 h-4 text-primary"></i> API Docs
+              </a>
+              <button type="button" id="logout-btn" class="hidden w-full text-left px-gutter-sm py-gutter-xs rounded-sm text-body-sm text-error hover:bg-surface-secondary flex items-center gap-gutter-sm">
+                <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
+              </button>
+            </div>
+          </div>
+
+          <!-- Collapse Button -->
+          <button id="collapse-sidebar-btn" type="button" title="Toggle Sidebar" aria-label="Toggle Sidebar" class="w-full h-10 rounded-full flex items-center justify-center gap-gutter-md px-gutter-sm text-secondary-text hover:text-primary hover:bg-light-blue/40 transition-colors duration-state-change">
+            <i data-lucide="panel-left" class="w-5 h-5 shrink-0"></i>
+            <span class="nav-label hidden text-label-md truncate">Collapse</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Column 2: Chat History Panel -->
+      <section id="history-panel" aria-label="Chat History" class="hidden md:flex bg-surface-panel border border-outline rounded-lg p-gutter-lg flex-col gap-gutter-md shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+        <!-- History Header -->
+        <div class="flex items-center justify-between pb-gutter-md border-b border-outline shrink-0">
+          <h2 class="font-headline text-headline-md text-on-surface">History</h2>
+          <div class="flex items-center gap-1">
+            <button id="toggle-search-btn" type="button" aria-label="Search history" class="w-8 h-8 rounded-md flex items-center justify-center text-secondary-text hover:text-primary hover:bg-light-blue/50 transition-colors">
+              <i data-lucide="search" class="w-4 h-4"></i>
+            </button>
+            <button id="close-history-drawer-btn" type="button" aria-label="Close history drawer" class="md:hidden w-8 h-8 rounded-md flex items-center justify-center text-secondary-text hover:text-on-surface hover:bg-surface-secondary transition-colors">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Expandable Search Bar -->
+        <div id="history-search-wrap" class="hidden">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-secondary-text absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="history-search-input" type="search" placeholder="Search conversations..." class="w-full pl-9 pr-3 py-1.5 bg-surface border border-outline rounded-md text-body-sm text-on-surface placeholder:text-secondary-text focus:border-primary focus:ring-2 focus:ring-light-blue focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Quick Prompts for Assignment Testing -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="text-label-sm text-secondary-text px-1">Quick Prompts</span>
+
+          <button type="button" data-quick-prompt="Explain Python loops for a beginner" data-quick-topic="education" class="history-card text-left bg-ai-bubble border border-light-blue rounded-lg p-gutter-md cursor-pointer transition-colors duration-state-change hover:bg-light-blue/60">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-6 h-6 rounded-sm bg-light-blue text-primary flex items-center justify-center shrink-0">
+                <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+              </span>
+              <span class="text-on-surface text-label-md leading-snug line-clamp-2">Explain Python loops for a beginner</span>
+            </div>
+          </button>
+
+          <button type="button" data-quick-prompt="Explain Java programming language for a beginner. Include: what it is, where it's used, key features, and a simple 'Hello World' code example." data-quick-topic="coding" class="history-card text-left flex items-center gap-gutter-sm px-gutter-md py-gutter-sm bg-surface-panel border border-outline rounded-md hover:bg-surface-secondary cursor-pointer transition-colors duration-state-change">
+            <span class="w-7 h-7 rounded-sm bg-surface-secondary text-primary flex items-center justify-center shrink-0">
+              <i data-lucide="code-2" class="w-4 h-4"></i>
+            </span>
+            <span class="text-on-surface text-label-md truncate">Java Beginner Guide (Q3)</span>
+          </button>
+
+          <button type="button" data-quick-prompt="Write a professional email to a client apologizing for a delayed project delivery. Keep it polite, under 150 words, and include a proposed new deadline of 2 weeks." data-quick-topic="business" class="history-card text-left flex items-center gap-gutter-sm px-gutter-md py-gutter-sm bg-surface-panel border border-outline rounded-md hover:bg-surface-secondary cursor-pointer transition-colors duration-state-change">
+            <span class="w-7 h-7 rounded-sm bg-surface-secondary text-primary flex items-center justify-center shrink-0">
+              <i data-lucide="mail" class="w-4 h-4"></i>
+            </span>
+            <span class="text-on-surface text-label-md truncate">Client Delay Email (Q3)</span>
+          </button>
+
+          <button type="button" data-quick-prompt="Explain Artificial Intelligence to a 10th grade student in simple terms. Cover what AI is, 3 real-world examples of AI we use daily, and how it differs from normal software. Use bullet points." data-quick-topic="education" class="history-card text-left flex items-center gap-gutter-sm px-gutter-md py-gutter-sm bg-surface-panel border border-outline rounded-md hover:bg-surface-secondary cursor-pointer transition-colors duration-state-change">
+            <span class="w-7 h-7 rounded-sm bg-surface-secondary text-primary flex items-center justify-center shrink-0">
+              <i data-lucide="cpu" class="w-4 h-4"></i>
+            </span>
+            <span class="text-on-surface text-label-md truncate">Explain AI Simply (Q3)</span>
+          </button>
+        </div>
+
+        <!-- Module 9 Assignment History -->
+        <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline">
+          <span class="text-label-sm text-secondary-text px-1">Module 9 Assignment (Q1–Q5)</span>
+          <div id="assignment-history-list" class="flex flex-col gap-1.5 max-h-60 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <!-- Persistent Conversation History (Phase 3) -->
+        <div id="conv-history-section" class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline">
+          <span class="text-label-sm text-secondary-text px-1">My Conversations</span>
+          <div id="conv-history-list" class="flex flex-col gap-1 max-h-48 overflow-y-auto pr-0.5">
+            <p id="empty-conv-hint" class="text-body-sm text-secondary-text px-1">Start chatting to create your first conversation.</p>
+          </div>
+        </div>
+
+        <!-- Bookmarks Section (Phase 5) -->
+        <div id="bookmarks-section" class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-label-sm text-secondary-text">Bookmarks</span>
+            <button id="refresh-bookmarks-btn" type="button" aria-label="Refresh bookmarks" class="text-secondary-text hover:text-primary p-0.5 rounded transition-colors">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+            </button>
+          </div>
+          <div id="bookmarks-list" class="flex flex-col gap-1 max-h-48 overflow-y-auto pr-0.5">
+            <p id="empty-bookmarks-hint" class="text-body-sm text-secondary-text px-1">No bookmarks yet.</p>
+          </div>
+        </div>
+
+        <!-- Session History (kept for quick prompts fallback) -->
+        <div id="history-list" class="flex-1 overflow-y-auto flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline pr-0.5">
+          <span class="text-label-sm text-secondary-text px-1">Recent Session</span>
+          <p id="empty-session-hint" class="text-body-sm text-secondary-text px-1">Your sent prompts will appear here.</p>
+        </div>
+      </section>
+
+      <!-- Column 3: Main Chat Workspace -->
+      <main id="chat-workspace" class="bg-surface-panel border border-outline rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden min-h-0 min-w-0">
+
+        <!-- Workspace Header -->
+        <div id="workspace-header" class="shrink-0 flex items-center justify-between gap-gutter-md px-gutter-lg md:px-gutter-xl py-gutter-md border-b border-outline bg-surface-panel flex-wrap sm:flex-nowrap">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <h1 id="chat-title" class="font-headline text-title-md text-on-surface whitespace-nowrap truncate">New Chat</h1>
+          </div>
+
+          <div id="workspace-controls" class="flex items-center gap-gutter-sm flex-wrap justify-end max-w-full">
+            <select id="provider-select" aria-label="AI Provider" class="bg-surface border border-outline rounded-md px-2.5 py-1 text-label-md text-on-surface focus:border-primary focus:ring-2 focus:ring-light-blue focus:outline-none">
+              <option value="gemini">Google Gemini</option>
+              <option value="groq">Groq</option>
+            </select>
+
+            <select id="model-select" aria-label="AI Model" class="bg-surface border border-outline rounded-md px-2.5 py-1 text-label-md text-on-surface focus:border-primary focus:ring-2 focus:ring-light-blue focus:outline-none max-w-[175px]">
+              <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite</option>
+            </select>
+
+            <label for="topic-select" class="text-label-sm text-secondary-text hidden lg:inline">Topic:</label>
+            <select id="topic-select" class="bg-surface border border-outline rounded-md px-2.5 py-1 text-label-md text-on-surface focus:border-primary focus:ring-2 focus:ring-light-blue focus:outline-none">
+              <option value="general">General</option>
+              <option value="coding">Coding</option>
+              <option value="education">Education</option>
+              <option value="science">Science</option>
+              <option value="business">Business</option>
+            </select>
+
+            <button type="button" id="open-keys-btn" title="API Key Settings" aria-label="API Key Settings" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-outline bg-surface text-label-sm text-secondary-text hover:text-primary hover:bg-light-blue/40 transition-colors shrink-0">
+              <i data-lucide="key" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Keys</span>
+            </button>
+
+            <button type="button" id="clear-chat-btn" title="Clear chat" aria-label="Clear chat" class="w-8 h-8 rounded-md flex items-center justify-center text-secondary-text hover:text-on-surface hover:bg-surface-secondary transition-colors shrink-0">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Chat Messages Area -->
+        <div id="chat-messages" class="flex-1 min-h-0 min-w-0 bg-chat-bg p-gutter-lg md:p-gutter-xl overflow-y-auto overflow-x-hidden flex flex-col gap-gutter-xl">
+
+          <!-- Welcome AI Message -->
+          <div class="flex items-start gap-gutter-md min-w-0">
+            <div class="w-9 h-9 rounded-full bg-light-blue border border-accent-blue/30 text-primary flex items-center justify-center shrink-0 mt-1" aria-label="Vortex AI">
+              <i data-lucide="bot" class="w-5 h-5"></i>
+            </div>
+            <div class="flex flex-col items-start gap-gutter-xs max-w-2xl min-w-0">
+              <div class="bg-ai-bubble border border-light-blue text-on-ai-bubble rounded-lg rounded-tl-sm px-gutter-lg py-gutter-md max-w-full">
+                <p class="text-title-md text-on-surface mb-1">Vortex</p>
+                <p class="text-body-md text-pretty">
+                  Hey there! I'm Vortex, your structured AI assistant. Choose a topic above or type any prompt below to get started.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Bottom Floating Message Composer -->
+        <div id="composer-wrap" class="shrink-0 bg-chat-bg px-gutter-lg md:px-gutter-xl pb-gutter-lg pt-gutter-sm">
+          <form id="composer-form" class="flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm bg-surface-panel border border-outline rounded-full shadow-[0_4px_16px_rgba(15,23,42,0.06)] focus-within:border-primary focus-within:ring-2 focus-within:ring-light-blue transition-colors duration-state-change">
+            <input id="prompt-input" type="text" placeholder="Type your prompt here..." class="flex-1 bg-transparent border-0 p-0 text-body-md text-on-surface placeholder:text-secondary-text focus:ring-0 focus:outline-none min-w-0">
+
+            <button id="send-btn" type="submit" aria-label="Send message" class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center hover:bg-deep-blue active:scale-[0.97] transition-all duration-state-change shrink-0 disabled:opacity-50">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Go Premium Modal -->
+  <div id="premium-modal" class="hidden fixed inset-0 bg-on-surface/30 flex items-center justify-center p-4 z-50">
+    <div class="bg-surface-panel border border-outline rounded-xl max-w-md w-full p-gutter-xl shadow-xl">
+      <div class="flex items-center justify-between mb-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-8 h-8 rounded-full bg-light-blue text-primary flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </span>
+          <h3 class="font-headline text-headline-md text-on-surface">Vortex Premium</h3>
+        </div>
+        <button type="button" id="close-premium-modal" aria-label="Close modal" class="text-secondary-text hover:text-on-surface p-1 rounded-md">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-body-md text-secondary-text mb-gutter-lg">
+        Unlock unlimited Deep Voice synthesis, priority market intelligence reports, and higher context limits.
+      </p>
+      <div class="flex justify-end gap-gutter-sm">
+        <button type="button" id="cancel-premium-modal" class="px-gutter-lg py-gutter-sm bg-surface-panel border border-outline rounded-md text-label-lg text-on-surface hover:bg-surface-secondary">Maybe later</button>
+        <button type="button" id="confirm-premium-modal" class="px-gutter-lg py-gutter-sm bg-gradient-to-r from-deep-blue to-primary text-on-primary rounded-md text-label-lg hover:opacity-95">Upgrade Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Supabase Sign In / Sign Up) -->
+  <div id="auth-modal" class="hidden fixed inset-0 bg-on-surface/40 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
+    <div class="bg-surface-panel border border-outline rounded-xl max-w-md w-full p-gutter-xl shadow-xl">
+      <div class="flex items-center justify-between mb-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-8 h-8 rounded-full bg-light-blue text-primary flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </span>
+          <h3 id="auth-modal-title" class="font-headline text-headline-md text-on-surface">Sign in to Vortex</h3>
+        </div>
+        <button type="button" id="close-auth-modal" aria-label="Close auth modal" class="text-secondary-text hover:text-on-surface p-1 rounded-md">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="grid grid-cols-2 gap-1 p-1 bg-surface-secondary rounded-lg mb-gutter-lg">
+        <button type="button" id="tab-login" class="py-1.5 rounded-md text-label-md bg-surface-panel text-primary shadow-sm transition-all">Sign In</button>
+        <button type="button" id="tab-signup" class="py-1.5 rounded-md text-label-md text-secondary-text hover:text-on-surface transition-all">Create Account</button>
+      </div>
+
+      <form id="auth-form" class="flex flex-col gap-gutter-md" novalidate>
+        <div id="auth-name-wrap" class="hidden">
+          <label for="auth-name" class="block text-label-sm text-secondary-text mb-1">Full Name</label>
+          <input id="auth-name" type="text" placeholder="Alex Morgan" class="w-full px-3 py-2 bg-surface border border-outline rounded-md text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-light-blue focus:outline-none">
+        </div>
+
+        <div>
+          <label for="auth-email" class="block text-label-sm text-secondary-text mb-1">Email</label>
+          <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full px-3 py-2 bg-surface border border-outline rounded-md text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-light-blue focus:outline-none">
+        </div>
+
+        <div>
+          <label for="auth-password" class="block text-label-sm text-secondary-text mb-1">Password</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="At least 6 characters" class="w-full px-3 py-2 bg-surface border border-outline rounded-md text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-light-blue focus:outline-none">
+        </div>
+
+        <div id="auth-feedback" class="hidden rounded-md px-3 py-2 text-body-sm"></div>
+
+        <button id="auth-submit-btn" type="submit" class="w-full py-2.5 bg-primary text-on-primary rounded-md text-label-lg hover:bg-deep-blue transition-colors disabled:opacity-50">
+          Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- API Key Settings Modal (Phase 4) -->
+  <div id="keys-modal" class="hidden fixed inset-0 bg-on-surface/40 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
+    <div class="bg-surface-panel border border-outline rounded-xl max-w-md w-full p-gutter-xl shadow-xl">
+      <div class="flex items-center justify-between mb-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-8 h-8 rounded-full bg-light-blue text-primary flex items-center justify-center">
+            <i data-lucide="key" class="w-4 h-4"></i>
+          </span>
+          <h3 class="font-headline text-headline-md text-on-surface">AI Provider Keys</h3>
+        </div>
+        <button type="button" id="close-keys-modal" aria-label="Close API keys modal" class="text-secondary-text hover:text-on-surface p-1 rounded-md">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p class="text-body-sm text-secondary-text mb-gutter-md">
+        Configure your personal Gemini or Groq API keys. Keys are encrypted and stored only on the backend.
+      </p>
+
+      <div id="keys-feedback" class="hidden rounded-md px-3 py-2 text-body-sm mb-gutter-md"></div>
+
+      <div class="flex flex-col gap-gutter-md">
+        <!-- Gemini Key -->
+        <div class="p-gutter-md rounded-lg border border-outline bg-surface">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-label-md font-semibold text-on-surface">Google Gemini</span>
+            <span id="gemini-key-status" class="text-label-sm text-secondary-text">Checking...</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="gemini-key-input" type="password" placeholder="Enter Gemini API key..." autocomplete="off" class="flex-1 px-2.5 py-1.5 bg-surface-panel border border-outline rounded-md text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-light-blue focus:outline-none">
+            <button type="button" id="save-gemini-key-btn" class="px-3 py-1.5 bg-primary text-on-primary rounded-md text-label-sm hover:bg-deep-blue transition-colors">Save</button>
+            <button type="button" id="del-gemini-key-btn" class="hidden px-2.5 py-1.5 border border-outline text-error rounded-md text-label-sm hover:bg-red-50 transition-colors">Remove</button>
+          </div>
+        </div>
+
+        <!-- Groq Key -->
+        <div class="p-gutter-md rounded-lg border border-outline bg-surface">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-label-md font-semibold text-on-surface">Groq</span>
+            <span id="groq-key-status" class="text-label-sm text-secondary-text">Checking...</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="groq-key-input" type="password" placeholder="Enter Groq API key (gsk_...)..." autocomplete="off" class="flex-1 px-2.5 py-1.5 bg-surface-panel border border-outline rounded-md text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-light-blue focus:outline-none">
+            <button type="button" id="save-groq-key-btn" class="px-3 py-1.5 bg-primary text-on-primary rounded-md text-label-sm hover:bg-deep-blue transition-colors">Save</button>
+            <button type="button" id="del-groq-key-btn" class="hidden px-2.5 py-1.5 border border-outline text-error rounded-md text-label-sm hover:bg-red-50 transition-colors">Remove</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin.startsWith('http') ? '' : 'http://localhost:8000';
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function formatMarkdown(text) {
+      let html = escapeHtml(text);
+
+      // Fenced code blocks
+      html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const label = lang ? `<span class="text-label-sm text-secondary-text font-mono">${lang}</span>` : '';
+        return `<div class="bg-surface-panel border border-outline rounded-md p-gutter-md overflow-x-auto my-2">
+          ${label ? `<div class="flex items-center justify-between mb-1.5">${label}</div>` : ''}
+          <pre class="font-mono text-mono-sm text-on-surface whitespace-pre-wrap"><code>${code.trim()}</code></pre>
+        </div>`;
+      });
+
+      // Inline code
+      html = html.replace(/`([^`]+)`/g, '<code class="font-mono text-mono-sm bg-surface-panel px-1.5 py-0.5 rounded border border-outline">$1</code>');
+
+      // Headings
+      html = html.replace(/^### (.+)$/gm, '<h5 class="text-label-lg font-semibold text-on-surface mt-2">$1</h5>');
+      html = html.replace(/^## (.+)$/gm, '<h4 class="text-title-md font-semibold text-on-surface mt-3">$1</h4>');
+      html = html.replace(/^# (.+)$/gm, '<h3 class="text-headline-md font-semibold text-on-surface mt-3">$1</h3>');
+
+      // Bold
+      html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+      // Bullet lists
+      html = html.replace(/^\s*[-*] (.+)$/gm, '<li class="ml-5 list-disc">$1</li>');
+      html = html.replace(/(<li class="ml-5 list-disc">[\s\S]*?<\/li>)(?!\n<li)/g, '$1');
+
+      // Numbered lists
+      html = html.replace(/^\s*\d+\. (.+)$/gm, '<li class="ml-5 list-decimal">$1</li>');
+
+      // Line breaks
+      html = html.replace(/\n\n+/g, '</p><p class="text-body-md text-pretty mt-2">');
+      html = html.replace(/\n/g, '<br>');
+
+      return `<p class="text-body-md text-pretty">${html}</p>`;
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      lucide.createIcons();
+
+      // Check backend health
+      const statusBadge = document.getElementById('backend-status-badge');
+      const statusDot = document.getElementById('backend-status-dot');
+      const statusText = document.getElementById('backend-status-text');
+      statusBadge.classList.remove('hidden');
+
+      try {
+        const res = await fetch(`${API_BASE}/api/health`);
+        const data = await res.json();
+        if (data.api_key_configured) {
+          statusDot.className = 'w-2 h-2 rounded-full bg-success';
+          statusText.textContent = 'API Ready';
+        } else {
+          statusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          statusText.textContent = 'API Key Missing';
+        }
+      } catch {
+        statusDot.className = 'w-2 h-2 rounded-full bg-error';
+        statusText.textContent = 'Backend Offline';
+      }
+
+      // Sidebar collapse
+      const sidebar = document.getElementById('nav-sidebar');
+      const collapseBtn = document.getElementById('collapse-sidebar-btn');
+      const navLabels = document.querySelectorAll('.nav-label');
+      const navItems = document.querySelectorAll('.nav-item');
+      let expanded = false;
+
+      collapseBtn.addEventListener('click', () => {
+        expanded = !expanded;
+        sidebar.classList.toggle('w-[72px]', !expanded);
+        sidebar.classList.toggle('w-[200px]', expanded);
+        navLabels.forEach(l => l.classList.toggle('hidden', !expanded));
+        navItems.forEach(item => {
+          item.classList.toggle('justify-center', !expanded);
+          item.classList.toggle('justify-start', expanded);
+        });
+      });
+
+      navItems.forEach(btn => {
+        btn.addEventListener('click', () => {
+          navItems.forEach(i => {
+            i.classList.remove('bg-light-blue', 'text-primary');
+            i.classList.add('text-secondary-text');
+          });
+          btn.classList.add('bg-light-blue', 'text-primary');
+          btn.classList.remove('text-secondary-text');
+        });
+      });
+
+      // Search toggle
+      const searchBtn = document.getElementById('toggle-search-btn');
+      const searchWrap = document.getElementById('history-search-wrap');
+      const searchInput = document.getElementById('history-search-input');
+
+      searchBtn.addEventListener('click', () => {
+        searchWrap.classList.toggle('hidden');
+        if (!searchWrap.classList.contains('hidden')) searchInput.focus();
+      });
+
+      searchInput.addEventListener('input', (e) => {
+        const q = e.target.value.toLowerCase();
+        document.querySelectorAll('.history-card').forEach(card => {
+          card.classList.toggle('hidden', !card.textContent.toLowerCase().includes(q));
+        });
+      });
+
+      const composerForm = document.getElementById('composer-form');
+      const promptInput = document.getElementById('prompt-input');
+      const sendBtn = document.getElementById('send-btn');
+      const chatMessages = document.getElementById('chat-messages');
+      const chatTitle = document.getElementById('chat-title');
+      const topicSelect = document.getElementById('topic-select');
+      const historyList = document.getElementById('history-list');
+      const emptySessionHint = document.getElementById('empty-session-hint');
+
+      // --- Phase 3 state ---
+      let currentConversationId = null;
+      let isSending = false;
+      let bookmarkedMessageIds = new Set();
+
+      function scrollChatToBottom() {
+        requestAnimationFrame(() => {
+          chatMessages.scrollTop = chatMessages.scrollHeight;
+        });
+      }
+
+      function appendUserMessage(text) {
+        const userMsg = document.createElement('div');
+        userMsg.className = 'flex items-start justify-end gap-gutter-md min-w-0';
+        userMsg.innerHTML = `
+          <div class="flex flex-col items-end gap-gutter-xs max-w-[85%] sm:max-w-md min-w-0">
+            <span class="text-label-sm text-on-surface px-1">You</span>
+            <div class="bg-user-bubble text-on-user-bubble rounded-lg rounded-tr-sm px-gutter-lg py-gutter-md shadow-[0_2px_8px_rgba(37,99,235,0.18)] max-w-full">
+              <p class="text-body-md user-msg-text"></p>
+            </div>
+          </div>
+          <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-label-md shrink-0 mt-5">AM</div>
+        `;
+        userMsg.querySelector('p').textContent = text || '(Empty input)';
+        chatMessages.appendChild(userMsg);
+        scrollChatToBottom();
+      }
+
+      function appendLoadingBubble() {
+        const el = document.createElement('div');
+        el.id = 'loading-bubble';
+        el.className = 'flex items-start gap-gutter-md min-w-0';
+        el.innerHTML = `
+          <div class="w-9 h-9 rounded-full bg-light-blue border border-accent-blue/30 text-primary flex items-center justify-center shrink-0 mt-1">
+            <i data-lucide="bot" class="w-5 h-5"></i>
+          </div>
+          <div class="bg-ai-bubble border border-light-blue text-secondary-text rounded-lg rounded-tl-sm px-gutter-lg py-gutter-md text-body-md">
+            Thinking...
+          </div>
+        `;
+        chatMessages.appendChild(el);
+        lucide.createIcons();
+        scrollChatToBottom();
+        return el;
+      }
+
+      function appendAiMessage(text, isError = false, messageId = null, userMessage = null, wrapperEl = null, reaction = null) {
+        const wrapper = wrapperEl || document.createElement('div');
+        wrapper.className = 'flex items-start gap-gutter-md min-w-0';
+        if (messageId) wrapper.dataset.messageId = messageId;
+        if (userMessage) wrapper.dataset.userMessage = userMessage;
+        const bubbleStyle = isError
+          ? 'bg-red-50 border border-red-200 text-error'
+          : 'bg-ai-bubble border border-light-blue text-on-ai-bubble';
+
+        wrapper.innerHTML = `
+          <div class="w-9 h-9 rounded-full bg-light-blue border border-accent-blue/30 text-primary flex items-center justify-center shrink-0 mt-1">
+            <i data-lucide="bot" class="w-5 h-5"></i>
+          </div>
+          <div class="flex flex-col items-start gap-gutter-sm max-w-[85%] sm:max-w-2xl min-w-0">
+            <div class="${bubbleStyle} rounded-lg rounded-tl-sm px-gutter-lg py-gutter-md space-y-2 max-w-full">
+              <p class="text-title-md text-on-surface">Vortex</p>
+              <div class="ai-content">${formatMarkdown(text)}</div>
+            </div>
+            <div class="w-full flex items-center justify-between px-1 text-secondary-text">
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" aria-label="Like response" class="like-btn p-1.5 rounded-md hover:text-primary hover:bg-light-blue/50 transition-colors">
+                  <i data-lucide="thumbs-up" class="w-4 h-4"></i>
+                </button>
+                <button type="button" aria-label="Dislike response" class="dislike-btn p-1.5 rounded-md hover:text-primary hover:bg-light-blue/50 transition-colors">
+                  <i data-lucide="thumbs-down" class="w-4 h-4"></i>
+                </button>
+                <button type="button" aria-label="Regenerate response" class="regen-btn p-1.5 rounded-md hover:text-primary hover:bg-light-blue/50 transition-colors">
+                  <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" aria-label="Bookmark response" class="bookmark-btn p-1.5 rounded-md hover:text-primary hover:bg-light-blue/50 transition-colors">
+                  <i data-lucide="bookmark" class="w-4 h-4"></i>
+                </button>
+                <button type="button" aria-label="Copy response" class="copy-btn p-1.5 rounded-md hover:text-primary hover:bg-light-blue/50 transition-colors flex items-center gap-1">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                  <span class="copy-label hidden text-label-sm text-primary">Copied</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const likeBtn = wrapper.querySelector('.like-btn');
+        const dislikeBtn = wrapper.querySelector('.dislike-btn');
+        const bookmarkBtn = wrapper.querySelector('.bookmark-btn');
+        const regenBtn = wrapper.querySelector('.regen-btn');
+        const copyBtn = wrapper.querySelector('.copy-btn');
+
+        // Restore persisted reaction & bookmark state
+        if (reaction === 'like') likeBtn.classList.add('text-primary');
+        if (reaction === 'dislike') dislikeBtn.classList.add('text-primary');
+        if (messageId && bookmarkedMessageIds.has(messageId)) {
+          bookmarkBtn.classList.add('text-primary', 'fill-current');
+        }
+
+        // Like button
+        likeBtn.addEventListener('click', async () => {
+          if (!messageId) {
+            likeBtn.classList.toggle('text-primary');
+            dislikeBtn.classList.remove('text-primary');
+            return;
+          }
+          const newReaction = likeBtn.classList.contains('text-primary') ? null : 'like';
+          const ok = await setReaction(messageId, newReaction);
+          if (ok) {
+            likeBtn.classList.toggle('text-primary', newReaction === 'like');
+            dislikeBtn.classList.remove('text-primary');
+          }
+        });
+
+        // Dislike button
+        dislikeBtn.addEventListener('click', async () => {
+          if (!messageId) {
+            dislikeBtn.classList.toggle('text-primary');
+            likeBtn.classList.remove('text-primary');
+            return;
+          }
+          const newReaction = dislikeBtn.classList.contains('text-primary') ? null : 'dislike';
+          const ok = await setReaction(messageId, newReaction);
+          if (ok) {
+            dislikeBtn.classList.toggle('text-primary', newReaction === 'dislike');
+            likeBtn.classList.remove('text-primary');
+          }
+        });
+
+        // Bookmark button
+        bookmarkBtn.addEventListener('click', async () => {
+          if (!messageId) return;
+          const isBookmarked = bookmarkBtn.classList.contains('text-primary');
+          if (isBookmarked) {
+            await removeBookmarkById(messageId);
+            bookmarkBtn.classList.remove('text-primary', 'fill-current');
+            await loadBookmarks();
+          } else {
+            const bm = await createBookmark(messageId);
+            if (bm !== null) {
+              bookmarkBtn.classList.add('text-primary', 'fill-current');
+              await loadBookmarks();
+            }
+          }
+        });
+
+        // Regenerate button
+        regenBtn.addEventListener('click', async () => {
+          if (isSending || !userMessage) return;
+          isSending = true;
+          regenBtn.disabled = true;
+          const aiContent = wrapper.querySelector('.ai-content');
+          const provider = document.getElementById('provider-select')?.value || 'gemini';
+          const model = document.getElementById('model-select')?.value || null;
+          aiContent.innerHTML = '<span class="text-secondary-text italic">Regenerating...</span>';
+          try {
+            const res = await fetch(`${API_BASE}/api/chat/regenerate`, {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                user_message: userMessage,
+                topic: topicSelect.value,
+                conversation_id: currentConversationId,
+                assistant_message_id: messageId,
+                provider,
+                model
+              })
+            });
+            const data = await res.json();
+            aiContent.innerHTML = formatMarkdown(data.response || 'No response.');
+            lucide.createIcons();
+          } catch {
+            aiContent.innerHTML = formatMarkdown('❌ Regeneration failed. Please try again.');
+          } finally {
+            isSending = false;
+            regenBtn.disabled = false;
+          }
+        });
+
+        // Copy button
+        copyBtn.addEventListener('click', () => {
+          navigator.clipboard?.writeText(text);
+          const label = copyBtn.querySelector('.copy-label');
+          label.classList.remove('hidden');
+          setTimeout(() => label.classList.add('hidden'), 1500);
+        });
+
+        if (!wrapperEl) chatMessages.appendChild(wrapper);
+        lucide.createIcons();
+        scrollChatToBottom();
+      }
+
+      function addSessionHistoryItem(promptText) {
+        if (!promptText) return;
+        if (emptySessionHint) emptySessionHint.classList.add('hidden');
+        const item = document.createElement('div');
+        item.className = 'history-card flex items-center gap-gutter-sm px-gutter-md py-gutter-sm bg-surface-panel border border-outline rounded-md text-on-surface text-label-md truncate';
+        item.textContent = promptText;
+        historyList.appendChild(item);
+      }
+
+      // --- Phase 5: Reaction, Bookmark, and Bookmark-list helpers ---
+
+      async function setReaction(messageId, reaction) {
+        try {
+          const res = await fetch(`${API_BASE}/api/conversations/messages/reaction`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message_id: messageId, reaction })
+          });
+          return res.ok;
+        } catch { return false; }
+      }
+
+      async function createBookmark(messageId) {
+        try {
+          const res = await fetch(`${API_BASE}/api/conversations/bookmarks`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message_id: messageId })
+          });
+          if (res.ok) return (await res.json()).bookmark ?? {};
+          return null;
+        } catch { return null; }
+      }
+
+      async function removeBookmarkById(messageId) {
+        try {
+          const res = await fetch(`${API_BASE}/api/conversations/bookmarks/${messageId}`, {
+            method: 'DELETE',
+            credentials: 'same-origin'
+          });
+          if (res.ok) {
+            bookmarkedMessageIds.delete(messageId);
+            document.querySelector(`[data-message-id="${messageId}"] .bookmark-btn`)?.classList.remove('text-primary', 'fill-current');
+          }
+          return res.ok;
+        } catch { return false; }
+      }
+
+      async function loadBookmarks() {
+        try {
+          const res = await fetch(`${API_BASE}/api/conversations/bookmarks`, { credentials: 'same-origin' });
+          if (!res.ok) return;
+          const data = await res.json();
+          const list = document.getElementById('bookmarks-list');
+          const emptyHint = document.getElementById('empty-bookmarks-hint');
+          if (!list) return;
+          list.querySelectorAll('.bookmark-item').forEach(el => el.remove());
+          const bms = data.bookmarks || [];
+          bookmarkedMessageIds = new Set(bms.map(b => b.message_id).filter(Boolean));
+          if (bms.length === 0) {
+            emptyHint?.classList.remove('hidden');
+            return;
+          }
+          emptyHint?.classList.add('hidden');
+          bms.forEach(bm => {
+            const msg = bm.messages;
+            const conv = msg?.conversations;
+            if (!msg || !conv) return;
+            const item = document.createElement('div');
+            item.className = 'bookmark-item flex flex-col gap-0.5 px-2 py-1.5 bg-surface-panel border border-outline rounded-md cursor-pointer hover:bg-surface-secondary transition-colors';
+            item.dataset.messageId = bm.message_id;
+            item.dataset.convId = conv.id;
+            item.innerHTML = `
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-label-sm text-primary font-medium truncate">${escapeHtml(conv.title || 'Chat')}</span>
+                <button type="button" class="unbookmark-btn shrink-0 p-0.5 rounded text-secondary-text hover:text-error transition-colors" aria-label="Remove bookmark">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                </button>
+              </div>
+              <span class="text-body-sm text-secondary-text line-clamp-2">${escapeHtml((msg.content || '').slice(0, 80))}</span>
+            `;
+            item.querySelector('.unbookmark-btn').addEventListener('click', async (e) => {
+              e.stopPropagation();
+              await removeBookmarkById(bm.message_id);
+              await loadBookmarks();
+            });
+            item.addEventListener('click', (e) => {
+              if (e.target.closest('.unbookmark-btn')) return;
+              openConversation(conv.id, conv.title, conv.topic, bm.message_id);
+              if (window.innerWidth < 768) closeMobileDrawers();
+            });
+            list.appendChild(item);
+          });
+        } catch (err) { console.error('loadBookmarks error', err); }
+      }
+
+      async function sendPrompt(messageText) {
+        if (isSending) return;
+        isSending = true;
+        const topic = topicSelect.value;
+        appendUserMessage(messageText);
+        if (messageText.trim()) {
+          addSessionHistoryItem(messageText.trim());
+        }
+
+        promptInput.value = '';
+        sendBtn.disabled = true;
+        const loader = appendLoadingBubble();
+        const wasNewChat = !currentConversationId;
+
+        try {
+          const provider = document.getElementById('provider-select')?.value || 'gemini';
+          const model = document.getElementById('model-select')?.value || null;
+          const res = await fetch(`${API_BASE}/api/chat`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: messageText, topic, conversation_id: currentConversationId, provider, model })
+          });
+          if (res.status === 401) {
+            loader.remove();
+            appendAiMessage('🔒 Please sign in to use Vortex AI chat.', true);
+            window.openAuthModal?.('Please sign in to continue.');
+            return;
+          }
+          const data = await res.json();
+          loader.remove();
+          if (data.conversation_id) {
+            currentConversationId = data.conversation_id;
+            if (wasNewChat) {
+              // Refresh sidebar to show new conversation
+              await loadConversationList();
+            }
+            highlightActiveConv(currentConversationId);
+          }
+          if (wasNewChat) {
+            chatTitle.textContent = messageText.trim().slice(0, 40) || 'New Chat';
+          }
+          const aiMsgId = data.message_id || null;
+          appendAiMessage(data.response || 'No response received.', data.status === 'error', aiMsgId, messageText);
+        } catch (err) {
+          loader.remove();
+          appendAiMessage('Could not reach the Vortex backend. Make sure main.py is running on port 8001.', true);
+        } finally {
+          isSending = false;
+          sendBtn.disabled = false;
+          promptInput.focus();
+        }
+      }
+
+      composerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendPrompt(promptInput.value);
+      });
+
+      document.querySelectorAll('[data-quick-prompt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const prompt = btn.getAttribute('data-quick-prompt');
+          const topic = btn.getAttribute('data-quick-topic') || 'general';
+          topicSelect.value = topic;
+          sendPrompt(prompt);
+        });
+      });
+
+      const ASSIGNMENT_HISTORY = [
+        {
+          id: 'Q1',
+          badge: 'Q1',
+          title: 'Identify Problems in AI Responses (4 Tests)',
+          topic: 'general',
+          prompt: '1) "Tell me everything." | 2) "Tell me about Python." | 3) "Explain all programming languages, their history, use cases, syntax, pros and cons." | 4) "What is machine learning?"',
+          result: `## Q1 — Identified Problems & Observations\n\n* **Very General ("Tell me everything."):** Too broad; Vortex asks one clarifying question instead of guessing.\n* **Unclear Expected Response ("Tell me about Python."):** No audience or depth specified; returns a general overview.\n* **Requests Too Much Info ("Explain all programming languages..."):** Impossible to cover thousands of languages in one reply; must summarize only foundational ones.\n* **No Structure Specified ("What is machine learning?"):** Without system formatting rules, AI outputs dense paragraphs; Vortex enforces headings and bullets.`
+        },
+        {
+          id: 'Q2',
+          badge: 'Q2',
+          title: 'Improve Response Formatting (HTTP & REST)',
+          topic: 'education',
+          prompt: 'Explain how HTTP and REST APIs work for a beginner.',
+          result: `## What is HTTP?\n\n**HTTP** stands for *Hypertext Transfer Protocol*. It is the set of rules used by computers to communicate and transfer data across the World Wide Web.\n\nThink of HTTP like a messenger:\n* **The Client (You):** Your web browser or mobile app asks for information (sends a **Request**).\n* **The Server:** A computer storing the website's data receives the request and sends the data back (**Response**).\n\n💡 Tip: Structured headings, bullet points, and analogies make technical topics much easier for beginners to read.`
+        },
+        {
+          id: 'Q3-A',
+          badge: 'Q3',
+          title: 'Improved Prompt A: Java Beginner Guide',
+          topic: 'coding',
+          prompt: "Explain Java programming language for a beginner. Include: what it is, where it is used, key features, and a simple Hello World code example.",
+          result: `## What is Java?\n\nJava is a popular, high-level, object-oriented programming language created in 1995 by Sun Microsystems (now owned by Oracle). It is designed around **"Write Once, Run Anywhere" (WORA)** via the Java Virtual Machine (JVM).\n\n## Where is Java Used?\n* Android mobile apps\n* Enterprise backend systems\n* Cloud & web applications\n\n\`\`\`java\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println("Hello, World!");\n  }\n}\n\`\`\``
+        },
+        {
+          id: 'Q3-B',
+          badge: 'Q3',
+          title: 'Improved Prompt B: Client Delay Email',
+          topic: 'business',
+          prompt: 'Write a professional email to a client apologizing for a delayed project delivery. Keep it polite, under 150 words, and include a proposed new deadline of 2 weeks.',
+          result: `## Delayed Project Apology Email\n\n**Subject:** Update on [Project Name] – Revised Delivery Timeline\n\nDear [Client Name],\n\nI am writing to sincerely apologize for the delay in delivering [Project Name]. We encountered an unexpected challenge during final quality checks, which required additional time to ensure the highest standard of work.\n\nWe are proposing a revised delivery deadline of **two weeks from today ([New Date])** and appreciate your patience and understanding.\n\nBest regards,\n[Your Name]`
+        },
+        {
+          id: 'Q3-C',
+          badge: 'Q3',
+          title: 'Improved Prompt C: Explain AI Simply',
+          topic: 'education',
+          prompt: 'Explain Artificial Intelligence to a 10th grade student in simple terms. Cover what AI is, 3 real-world examples of AI we use daily, and how it differs from normal software. Use bullet points.',
+          result: `## What is Artificial Intelligence?\n\nArtificial Intelligence (AI) is the ability of a computer or machine to mimic human intelligence:\n* **Learn** from past experiences and data\n* **Recognize patterns** in images, speech, or text\n* **Make decisions** without step-by-step rules for every case\n\n### Daily Examples\n* Voice assistants (Siri, Google Assistant)\n* Streaming recommendations (YouTube, Netflix)\n* Spam filters in email`
+        },
+        {
+          id: 'Q4',
+          badge: 'Q4',
+          title: 'Handle Unexpected Input (4 Edge Cases)',
+          topic: 'general',
+          prompt: 'Test 1: Normal input | Test 2: "" (Empty) | Test 3: "a" (Invalid/short) | Test 4: API key/rate-limit failure',
+          result: `## Q4 — Unexpected Input Handling Results\n\n* **Test 1 (Normal input):** Returns \`status: "success"\` with structured markdown response.\n* **Test 2 (Empty input \`""\`):** Returns \`error_type: "empty_input"\` → \`⚠️ Please enter a message. I need some input to help you!\`\n* **Test 3 (Invalid/short \`"a"\`):** Returns \`error_type: "invalid_input"\` → \`⚠️ Your message is too short. Could you please provide more details?\`\n* **Test 4 (API failure / rate limit / missing key):** Catches exception gracefully without crashing → \`⚠️ API rate limit reached\` or \`❌ API key not configured\`.`
+        },
+        {
+          id: 'Q5',
+          badge: 'Q5',
+          title: 'Improved Chatbot (Python Functions Test)',
+          topic: 'coding',
+          prompt: 'Explain Python functions for a beginner with a short example.',
+          result: `## Understanding Python Functions\n\nA function in Python is a reusable block of code that performs a specific task. You use functions to avoid writing the same code repeatedly.\n\n### Core Concepts\n* **\`def\` keyword**: Tells Python you are defining a new function.\n* **Parameters**: Variables inside parentheses that accept input data.\n\n\`\`\`python\ndef greet(name):\n    return f"Hello, {name}!"\n\nprint(greet("Vortex"))\n\`\`\`\n\n💡 Tip: Keep each function focused on one clear job.`
+        }
+      ];
+
+      const assignmentList = document.getElementById('assignment-history-list');
+      ASSIGNMENT_HISTORY.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'history-card text-left flex items-center gap-gutter-sm px-gutter-md py-1.5 bg-surface-panel border border-outline rounded-md hover:bg-surface-secondary cursor-pointer transition-colors duration-state-change';
+        btn.innerHTML = `
+          <span class="px-1.5 py-0.5 rounded-sm bg-light-blue text-primary text-label-sm font-semibold shrink-0">${item.badge}</span>
+          <span class="text-on-surface text-label-sm truncate">${item.title}</span>
+        `;
+        btn.addEventListener('click', () => {
+          chatTitle.textContent = `${item.id}: ${item.title}`;
+          topicSelect.value = item.topic;
+          chatMessages.innerHTML = '';
+          appendUserMessage(item.prompt);
+          appendAiMessage(item.result, false);
+        });
+        assignmentList.appendChild(btn);
+      });
+
+      // --- Phase 3: Conversation history functions ---
+
+      function highlightActiveConv(id) {
+        document.querySelectorAll('.conv-item').forEach(el => {
+          if (el.dataset.convId === id) {
+            el.classList.add('bg-light-blue', 'border-primary/40', 'text-primary');
+            el.classList.remove('bg-surface-panel', 'border-outline', 'text-on-surface');
+          } else {
+            el.classList.remove('bg-light-blue', 'border-primary/40', 'text-primary');
+            el.classList.add('bg-surface-panel', 'border-outline', 'text-on-surface');
+          }
+        });
+      }
+
+      async function loadConversationList() {
+        try {
+          const res = await fetch(`${API_BASE}/api/conversations`, { credentials: 'same-origin' });
+          if (!res.ok) return;
+          const data = await res.json();
+          const convList = document.getElementById('conv-history-list');
+          const emptyHint = document.getElementById('empty-conv-hint');
+          if (!convList) return;
+
+          // Clear existing conv items (keep empty hint)
+          convList.querySelectorAll('.conv-item').forEach(el => el.remove());
+
+          const convs = data.conversations || [];
+          if (convs.length === 0) {
+            if (emptyHint) emptyHint.classList.remove('hidden');
+            return;
+          }
+          if (emptyHint) emptyHint.classList.add('hidden');
+
+          convs.forEach(conv => {
+            const item = document.createElement('div');
+            item.className = 'conv-item flex items-center justify-between gap-1 px-2 py-1.5 bg-surface-panel border border-outline rounded-md cursor-pointer transition-colors duration-state-change text-on-surface hover:bg-surface-secondary';
+            item.dataset.convId = conv.id;
+            item.innerHTML = `
+              <span class="text-label-sm truncate flex-1">${escapeHtml(conv.title || 'Untitled')}</span>
+              <button type="button" class="del-conv-btn shrink-0 p-0.5 rounded text-secondary-text hover:text-error hover:bg-red-50 transition-colors" aria-label="Delete conversation" data-conv-id="${conv.id}">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+              </button>
+            `;
+            item.querySelector('.del-conv-btn').addEventListener('click', async (e) => {
+              e.stopPropagation();
+              await deleteConversation(conv.id);
+            });
+            item.addEventListener('click', (e) => {
+              if (e.target.closest('.del-conv-btn')) return;
+              openConversation(conv.id, conv.title, conv.topic);
+            });
+            convList.appendChild(item);
+          });
+
+          highlightActiveConv(currentConversationId);
+        } catch (err) {
+          console.error('loadConversationList error', err);
+        }
+      }
+
+      async function openConversation(id, title, topic, targetMessageId = null) {
+        currentConversationId = id;
+        chatTitle.textContent = title || 'Chat';
+        topicSelect.value = topic || 'general';
+        chatMessages.innerHTML = '';
+        highlightActiveConv(id);
+
+        const loader = appendLoadingBubble();
+        try {
+          const res = await fetch(`${API_BASE}/api/conversations/${id}/messages`, { credentials: 'same-origin' });
+          loader.remove();
+          if (!res.ok) {
+            appendAiMessage('Could not load messages for this conversation.', true);
+            return;
+          }
+          const data = await res.json();
+          const msgs = data.messages || [];
+          if (msgs.length === 0) {
+            appendAiMessage("No messages yet. Start the conversation!");
+          } else {
+            msgs.forEach((msg, i) => {
+              if (msg.role === 'user') appendUserMessage(msg.content);
+              else {
+                const prevUser = msgs.slice(0, i).reverse().find(m => m.role === 'user');
+                appendAiMessage(msg.content, msg.error_type != null, msg.id, prevUser?.content || '', null, msg.reaction || null);
+              }
+            });
+            if (targetMessageId) {
+              const targetEl = chatMessages.querySelector(`[data-message-id="${targetMessageId}"]`);
+              if (targetEl) {
+                requestAnimationFrame(() => {
+                  targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  targetEl.classList.add('ring-2', 'ring-primary', 'rounded-lg', 'p-1');
+                  setTimeout(() => targetEl.classList.remove('ring-2', 'ring-primary', 'rounded-lg', 'p-1'), 2000);
+                });
+              }
+            }
+          }
+        } catch (err) {
+          loader.remove();
+          appendAiMessage('Error loading conversation messages.', true);
+        }
+      }
+
+      async function loadLatestConversation() {
+        try {
+          const res = await fetch(`${API_BASE}/api/conversations`, { credentials: 'same-origin' });
+          if (!res.ok) return;
+          const data = await res.json();
+          const convs = data.conversations || [];
+          if (convs.length > 0) {
+            await openConversation(convs[0].id, convs[0].title, convs[0].topic);
+          }
+        } catch {}
+      }
+
+      async function deleteConversation(id) {
+        if (!confirm('Delete this conversation? This cannot be undone.')) return;
+        try {
+          const res = await fetch(`${API_BASE}/api/conversations/${id}`, {
+            method: 'DELETE',
+            credentials: 'same-origin',
+          });
+          if (res.ok) {
+            if (currentConversationId === id) {
+              currentConversationId = null;
+              chatTitle.textContent = 'New Chat';
+              chatMessages.innerHTML = '';
+              appendAiMessage("Conversation deleted. Start a new chat anytime!");
+            }
+            await loadConversationList();
+          } else {
+            alert('Could not delete conversation. Please try again.');
+          }
+        } catch {
+          alert('Network error while deleting conversation.');
+        }
+      }
+
+      function resetChat() {
+        currentConversationId = null;
+        chatTitle.textContent = 'New Chat';
+        chatMessages.innerHTML = '';
+        appendAiMessage("Started a fresh chat! Select a topic above or ask me anything.");
+        highlightActiveConv(null);
+      }
+
+      document.getElementById('clear-chat-btn').addEventListener('click', resetChat);
+      document.getElementById('new-chat-nav').addEventListener('click', resetChat);
+
+      // Menus & Modals
+      const notifBtn = document.getElementById('notif-btn');
+      const notifMenu = document.getElementById('notif-menu');
+      notifBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        notifMenu.classList.toggle('hidden');
+      });
+
+      const profileBtn = document.getElementById('profile-btn');
+      const profileMenu = document.getElementById('profile-menu');
+      profileBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        profileMenu.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', () => {
+        notifMenu.classList.add('hidden');
+        profileMenu.classList.add('hidden');
+      });
+
+      const premiumBtn = document.getElementById('premium-btn');
+      const premiumModal = document.getElementById('premium-modal');
+      const closeModal = () => premiumModal.classList.add('hidden');
+      premiumBtn.addEventListener('click', () => premiumModal.classList.remove('hidden'));
+      document.getElementById('close-premium-modal').addEventListener('click', closeModal);
+      document.getElementById('cancel-premium-modal').addEventListener('click', closeModal);
+      document.getElementById('confirm-premium-modal').addEventListener('click', closeModal);
+
+      // --- Supabase Auth & Session Management ---
+      const authModal = document.getElementById('auth-modal');
+      const authForm = document.getElementById('auth-form');
+      const tabLogin = document.getElementById('tab-login');
+      const tabSignup = document.getElementById('tab-signup');
+      const authNameWrap = document.getElementById('auth-name-wrap');
+      const authNameInput = document.getElementById('auth-name');
+      const authEmailInput = document.getElementById('auth-email');
+      const authPasswordInput = document.getElementById('auth-password');
+      const authFeedback = document.getElementById('auth-feedback');
+      const authSubmitBtn = document.getElementById('auth-submit-btn');
+      const authModalTitle = document.getElementById('auth-modal-title');
+      const logoutBtn = document.getElementById('logout-btn');
+      const openAuthBtn = document.getElementById('open-auth-btn');
+      const openAuthBtnLabel = document.getElementById('open-auth-btn-label');
+
+      let authMode = 'login';
+
+      function showAuthFeedback(msg, isError = true) {
+        authFeedback.textContent = msg;
+        authFeedback.className = isError
+          ? 'rounded-md px-3 py-2 text-body-sm bg-red-50 border border-red-200 text-error'
+          : 'rounded-md px-3 py-2 text-body-sm bg-ai-bubble border border-light-blue text-primary';
+        authFeedback.classList.remove('hidden');
+      }
+
+      function clearAuthFeedback() {
+        authFeedback.classList.add('hidden');
+        authFeedback.textContent = '';
+      }
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        clearAuthFeedback();
+        const isSignup = mode === 'signup';
+        authNameWrap.classList.toggle('hidden', !isSignup);
+        authModalTitle.textContent = isSignup ? 'Create Vortex Account' : 'Sign in to Vortex';
+        authSubmitBtn.textContent = isSignup ? 'Create Account' : 'Sign In';
+        tabLogin.className = !isSignup
+          ? 'py-1.5 rounded-md text-label-md bg-surface-panel text-primary shadow-sm transition-all'
+          : 'py-1.5 rounded-md text-label-md text-secondary-text hover:text-on-surface transition-all';
+        tabSignup.className = isSignup
+          ? 'py-1.5 rounded-md text-label-md bg-surface-panel text-primary shadow-sm transition-all'
+          : 'py-1.5 rounded-md text-label-md text-secondary-text hover:text-on-surface transition-all';
+      }
+
+      window.openAuthModal = (msg = '') => {
+        clearAuthFeedback();
+        if (msg) showAuthFeedback(msg, true);
+        authModal.classList.remove('hidden');
+      };
+
+      function updateProfileUI(user, profile) {
+        const initialsEl = document.getElementById('profile-initials');
+        const nameLabel = document.getElementById('profile-name-label');
+        const menuName = document.getElementById('profile-menu-name');
+        const menuEmail = document.getElementById('profile-menu-email');
+
+        if (user) {
+          const fullName = profile?.full_name || user.email?.split('@')[0] || 'Vortex User';
+          const initials = fullName.split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase() || 'U';
+          initialsEl.textContent = initials;
+          nameLabel.textContent = fullName;
+          menuName.textContent = fullName;
+          menuEmail.textContent = user.email || '';
+          openAuthBtnLabel.textContent = 'Account';
+          logoutBtn.classList.remove('hidden');
+        } else {
+          initialsEl.textContent = '?';
+          nameLabel.textContent = 'Guest';
+          menuName.textContent = 'Not signed in';
+          menuEmail.textContent = 'Sign in to save & chat';
+          openAuthBtnLabel.textContent = 'Sign In / Account';
+          logoutBtn.classList.add('hidden');
+        }
+      }
+
+      async function checkSession() {
+        try {
+          const res = await fetch(`${API_BASE}/api/auth/me`, { credentials: 'same-origin' });
+          if (res.ok) {
+            const data = await res.json();
+            updateProfileUI(data.user, data.profile);
+            authModal.classList.add('hidden');
+            // Phase 3: load conversation history and restore last chat
+            await loadAiProviders();
+            await loadBookmarks();
+            await loadConversationList();
+            await loadLatestConversation();
+            return true;
+          }
+        } catch {}
+        updateProfileUI(null, null);
+        authModal.classList.remove('hidden');
+        return false;
+      }
+
+      tabLogin.addEventListener('click', () => setAuthMode('login'));
+      tabSignup.addEventListener('click', () => setAuthMode('signup'));
+      document.getElementById('close-auth-modal').addEventListener('click', () => authModal.classList.add('hidden'));
+      openAuthBtn.addEventListener('click', () => {
+        profileMenu.classList.add('hidden');
+        window.openAuthModal();
+      });
+
+      authForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearAuthFeedback();
+
+        const email = authEmailInput.value.trim();
+        const password = authPasswordInput.value;
+        const full_name = authNameInput.value.trim();
+
+        if (authMode === 'signup' && !full_name) {
+          return showAuthFeedback('Please enter your full name.');
+        }
+        if (!email || !email.includes('@')) {
+          return showAuthFeedback('Please enter a valid email address.');
+        }
+        if (password.length < 6) {
+          return showAuthFeedback('Password must be at least 6 characters.');
+        }
+
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.textContent = authMode === 'signup' ? 'Creating account...' : 'Signing in...';
+
+        try {
+          const endpoint = authMode === 'signup' ? '/api/auth/signup' : '/api/auth/login';
+          const body = authMode === 'signup' ? { email, password, full_name } : { email, password };
+          const res = await fetch(`${API_BASE}${endpoint}`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          const data = await res.json();
+
+          if (!res.ok) {
+            showAuthFeedback(data.detail || 'Authentication failed.');
+            return;
+          }
+
+          if (data.email_confirmation_required) {
+            showAuthFeedback(data.message, false);
+            setAuthMode('login');
+            showAuthFeedback(data.message, false);
+            return;
+          }
+
+          updateProfileUI(data.user, data.profile);
+          authModal.classList.add('hidden');
+          authPasswordInput.value = '';
+          // Phase 3: load conversations after login
+          await loadAiProviders();
+          await loadBookmarks();
+          await loadConversationList();
+          await loadLatestConversation();
+        } catch {
+          showAuthFeedback('Network error. Could not reach Vortex backend.');
+        } finally {
+          authSubmitBtn.disabled = false;
+          authSubmitBtn.textContent = authMode === 'signup' ? 'Create Account' : 'Sign In';
+        }
+      });
+
+      logoutBtn.addEventListener('click', async () => {
+        profileMenu.classList.add('hidden');
+        try {
+          await fetch(`${API_BASE}/api/auth/logout`, {
+            method: 'POST',
+            credentials: 'same-origin',
+          });
+        } finally {
+          updateProfileUI(null, null);
+          window.openAuthModal();
+        }
+      });
+
+      // --- Phase 4: Multi-Provider & API Key Management ---
+      const providerSelect = document.getElementById('provider-select');
+      const modelSelect = document.getElementById('model-select');
+      const keysModal = document.getElementById('keys-modal');
+      const keysFeedback = document.getElementById('keys-feedback');
+      let providersCatalog = [
+        {
+          id: 'gemini',
+          label: 'Google Gemini',
+          default_model: 'gemini-3.1-flash-lite',
+          models: [
+            { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash Lite' },
+            { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
+            { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash Lite' },
+            { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash' },
+          ],
+        },
+        {
+          id: 'groq',
+          label: 'Groq',
+          default_model: 'llama-3.3-70b-versatile',
+          models: [
+            { id: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B Versatile' },
+            { id: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B Instant' },
+          ],
+        },
+      ];
+
+      function renderModelOptions() {
+        const pid = providerSelect.value;
+        const meta = providersCatalog.find(p => p.id === pid) || providersCatalog[0];
+        modelSelect.innerHTML = '';
+        (meta.models || []).forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          opt.textContent = m.label;
+          modelSelect.appendChild(opt);
+        });
+        if (meta.default_model) modelSelect.value = meta.default_model;
+      }
+
+      function renderKeyStatuses(providers) {
+        providers.forEach(p => {
+          const statusEl = document.getElementById(`${p.id}-key-status`);
+          const delBtn = document.getElementById(`del-${p.id}-key-btn`);
+          if (!statusEl) return;
+          if (p.has_user_key) {
+            statusEl.textContent = `Personal Key (${p.masked_user_key})`;
+            statusEl.className = 'text-label-sm text-success font-medium';
+            delBtn?.classList.remove('hidden');
+          } else if (p.has_server_key) {
+            statusEl.textContent = 'Server Default Active';
+            statusEl.className = 'text-label-sm text-primary font-medium';
+            delBtn?.classList.add('hidden');
+          } else {
+            statusEl.textContent = 'Not Configured';
+            statusEl.className = 'text-label-sm text-error font-medium';
+            delBtn?.classList.add('hidden');
+          }
+        });
+      }
+
+      async function loadAiProviders() {
+        try {
+          const res = await fetch(`${API_BASE}/api/ai/providers`, { credentials: 'same-origin' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (Array.isArray(data.providers) && data.providers.length) {
+            providersCatalog = data.providers;
+            renderModelOptions();
+            renderKeyStatuses(providersCatalog);
+          }
+        } catch {}
+      }
+
+      function showKeysFeedback(msg, isError = false) {
+        keysFeedback.textContent = msg;
+        keysFeedback.className = isError
+          ? 'rounded-md px-3 py-2 text-body-sm mb-gutter-md bg-red-50 border border-red-200 text-error'
+          : 'rounded-md px-3 py-2 text-body-sm mb-gutter-md bg-ai-bubble border border-light-blue text-primary';
+        keysFeedback.classList.remove('hidden');
+      }
+
+      async function saveProviderKey(provider) {
+        const input = document.getElementById(`${provider}-key-input`);
+        const apiKey = (input?.value || '').trim();
+        if (apiKey.length < 8) {
+          showKeysFeedback('Please enter a valid API key (at least 8 characters).', true);
+          return;
+        }
+        try {
+          const res = await fetch(`${API_BASE}/api/ai/keys`, {
+            method: 'PUT',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ provider, api_key: apiKey }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showKeysFeedback(data.detail || 'Could not save API key.', true);
+            return;
+          }
+          input.value = '';
+          showKeysFeedback(`Saved ${provider.toUpperCase()} key (${data.masked}).`);
+          await loadAiProviders();
+        } catch {
+          showKeysFeedback('Network error saving API key.', true);
+        }
+      }
+
+      async function removeProviderKey(provider) {
+        try {
+          const res = await fetch(`${API_BASE}/api/ai/keys/${provider}`, {
+            method: 'DELETE',
+            credentials: 'same-origin',
+          });
+          if (res.ok) {
+            showKeysFeedback(`Removed personal ${provider.toUpperCase()} key.`);
+            await loadAiProviders();
+          } else {
+            showKeysFeedback('Could not remove API key.', true);
+          }
+        } catch {
+          showKeysFeedback('Network error removing API key.', true);
+        }
+      }
+
+      providerSelect.addEventListener('change', renderModelOptions);
+      renderModelOptions();
+
+      const openKeysModal = async () => {
+        keysFeedback.classList.add('hidden');
+        keysModal.classList.remove('hidden');
+        await loadAiProviders();
+      };
+      document.getElementById('open-keys-btn').addEventListener('click', openKeysModal);
+      document.querySelector('[data-nav="settings"]')?.addEventListener('click', openKeysModal);
+      document.getElementById('close-keys-modal').addEventListener('click', () => keysModal.classList.add('hidden'));
+      document.getElementById('save-gemini-key-btn').addEventListener('click', () => saveProviderKey('gemini'));
+      document.getElementById('save-groq-key-btn').addEventListener('click', () => saveProviderKey('groq'));
+      document.getElementById('del-gemini-key-btn').addEventListener('click', () => removeProviderKey('gemini'));
+      document.getElementById('del-groq-key-btn').addEventListener('click', () => removeProviderKey('groq'));
+
+      // --- Responsive Mobile & Tablet Drawers ---
+      const dashboardGrid = document.getElementById('dashboard-grid');
+      const historyPanel = document.getElementById('history-panel');
+      const drawerBackdrop = document.getElementById('drawer-backdrop');
+
+      function closeMobileDrawers() {
+        sidebar?.classList.remove('drawer-open');
+        historyPanel?.classList.remove('drawer-open');
+        drawerBackdrop?.classList.add('hidden');
+      }
+
+      function openMobileDrawer(panel) {
+        closeMobileDrawers();
+        panel?.classList.add('drawer-open');
+        drawerBackdrop?.classList.remove('hidden');
+      }
+
+      document.getElementById('mobile-nav-btn')?.addEventListener('click', () => openMobileDrawer(sidebar));
+      document.getElementById('mobile-history-btn')?.addEventListener('click', () => openMobileDrawer(historyPanel));
+      document.getElementById('close-nav-drawer-btn')?.addEventListener('click', closeMobileDrawers);
+      document.getElementById('close-history-drawer-btn')?.addEventListener('click', closeMobileDrawers);
+      drawerBackdrop?.addEventListener('click', closeMobileDrawers);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeMobileDrawers();
+      });
+
+      // Tablet history collapse/expand toggle (768px - 1023px)
+      document.getElementById('tablet-history-toggle-btn')?.addEventListener('click', () => {
+        dashboardGrid?.classList.toggle('history-collapsed');
+      });
+
+      // Auto-close mobile drawer when selecting nav items, quick prompts, or conversations
+      navItems.forEach(btn => btn.addEventListener('click', () => {
+        if (window.innerWidth < 768) closeMobileDrawers();
+      }));
+      historyPanel?.addEventListener('click', (e) => {
+        if (window.innerWidth < 768 && (e.target.closest('.conv-item') || e.target.closest('.history-card'))) {
+          closeMobileDrawers();
+        }
+      });
+
+      // Bookmarks refresh button
+      document.getElementById('refresh-bookmarks-btn')?.addEventListener('click', loadBookmarks);
+
+      await checkSession();
+    });
+  </script>
+</body></html>
